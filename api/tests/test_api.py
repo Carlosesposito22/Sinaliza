@@ -21,6 +21,21 @@ def test_health():
     assert response.json() == {"status": "ok", "contract_version": "2", "mock": False, "model": "lista-fixa"}
 
 
+def test_privacy_says_text_is_not_stored_by_default():
+    body = client.get("/privacy").json()
+    assert body["stores_text"] is False
+    assert body["retention_days"] == 30
+    assert body["purpose"]
+
+
+def test_privacy_follows_the_text_logging_switch(monkeypatch):
+    monkeypatch.setattr(main.inference_log, "log_text", True)
+    monkeypatch.setenv("SINALIZA_RETENCAO_DIAS", "7")
+    body = client.get("/privacy").json()
+    assert body["stores_text"] is True
+    assert body["retention_days"] == 7
+
+
 def test_translate_returns_glosses_matches_and_pose_sequence():
     response = client.post("/translate", json={"text": "O filho está com dor de cabeça."})
     assert response.status_code == 200

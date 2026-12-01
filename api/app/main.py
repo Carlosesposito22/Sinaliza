@@ -44,8 +44,11 @@ text_to_gloss = TextToGloss(
     vocabulary,
     build_embedder(),
     float(threshold) if threshold else None,
-    # "false": palavra do vocabulário nunca é descartada pelo modelo (só as desconhecidas).
-    model_discards_known=os.environ.get("SINALIZA_MODEL_DISCARDS_KNOWN", "true").lower() != "false",
+    # Padrão "false" (decidido em 2026-11-30): palavra do vocabulário curado nunca é descartada pelo modelo; ele
+    # decide as de fora (aproximar ou descartar) e a decisão dele aparece em `decision`/`probability` de todas.
+    # Motivo: nas 57 frases de exemplo o modelo descartou 5 de 158 sinais curados, todos erros ("quero", "compro").
+    # "true" volta a deixar o modelo descartar qualquer palavra.
+    model_discards_known=os.environ.get("SINALIZA_MODEL_DISCARDS_KNOWN", "false").lower() == "true",
 )
 
 # ML nosso: o classificador T1 (manter ou descartar cada palavra) vem do MLflow, em segundo plano.
@@ -90,6 +93,20 @@ def health() -> dict[str, str | bool]:
     else:
         model = "lista-fixa"
     return {"status": "ok", "contract_version": CONTRACT_VERSION, "mock": False, "model": model}
+
+
+@app.get("/privacy")
+def privacy() -> dict[str, bool | int | str]:
+    """O que a API guarda do que a pessoa digita, para o web mostrar o aviso certo (regra, não ML).
+
+    Por padrão o texto não é guardado: ficam só números do monitoramento do modelo. Com `SINALIZA_LOG_TEXT=true`,
+    o texto fica até o DAG `monitoramento` apagá-lo, depois de `SINALIZA_RETENCAO_DIAS` dias.
+    """
+    return {
+        "stores_text": inference_log.log_text,
+        "retention_days": int(os.environ.get("SINALIZA_RETENCAO_DIAS", "30")),
+        "purpose": "acompanhar o desempenho do modelo e achar palavras que faltam no vocabulário",
+    }
 
 
 @app.get("/ready")
