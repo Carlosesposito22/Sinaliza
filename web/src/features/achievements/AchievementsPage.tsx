@@ -59,7 +59,7 @@ export function AchievementsPage() {
                   <strong>{a.title}</strong>
                   <span className="achievement-desc">{a.description}</span>
                   <span className="achievement-meta">
-                    {a.unlocked ? `${label} · ${formatDay(a.unlocked_at)}` : `${label} · bloqueada`}
+                    {a.unlocked ? `${label}, ganha em ${formatDay(a.unlocked_at)}` : `${label}, ainda bloqueada`}
                   </span>
                   {count && (
                     <span className="achievement-count">

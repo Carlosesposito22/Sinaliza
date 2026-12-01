@@ -96,7 +96,7 @@ export function DictionaryPage() {
                 >
                   <span className="dictionary-word">
                     {s.word}
-                    {others.length > 0 && <span className="muted"> · {others.join(", ")}</span>}
+                    {others.length > 0 && <span className="muted">, também {others.join(", ")}</span>}
                   </span>
                   <span className="dictionary-tags">
                     {s.theme_ids.map((t) => (

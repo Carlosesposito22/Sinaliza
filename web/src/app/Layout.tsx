@@ -28,13 +28,15 @@ export function Layout() {
   const focus = FOCUS.some((p) => pathname.startsWith(p));
   const dictionary = pathname.startsWith("/dicionario");
   const home = pathname === "/";
-  const showAvatar = focus || dictionary || pathname.startsWith("/tradutor");
+  const translator = pathname.startsWith("/tradutor");
+  const showAvatar = focus || dictionary || translator;
   const className = [
     "shell",
     focus || dictionary ? "avatar-first" : "",
     focus ? "focus-mode" : "",
     dictionary ? "dictionary-mode" : "",
     home ? "home-mode" : "",
+    translator ? "translator-mode" : "",
   ]
     .filter(Boolean)
     .join(" ");

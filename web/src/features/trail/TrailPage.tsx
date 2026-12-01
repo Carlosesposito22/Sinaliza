@@ -82,8 +82,8 @@ export function TrailPage() {
               <p>{locked && previous ? `Passe na prova de ${previous} para abrir este tema.` : theme.description}</p>
               {!locked && (
                 <p className="unit-count">
-                  {s.completed}/{s.total} aulas · {s.stars}/{s.total * 3} <Star size={13} aria-label="estrelas" />
-                  {s.status === "passed" && ` · prova ${percent(s.bestScore)}%`}
+                  {s.completed} de {s.total} aulas, {s.stars} de {s.total * 3} <Star size={13} aria-label="estrelas" />
+                  {s.status === "passed" && `, prova ${percent(s.bestScore)}%`}
                 </p>
               )}
             </div>
@@ -136,7 +136,7 @@ function PracticeCards({ progress }: { progress: Progress }) {
           <Zap aria-hidden="true" />
           <span>
             <strong>Desafio do dia</strong>
-            <span className="muted">{progress.challenge_done_today ? "Feito hoje ✓ · treinar de novo" : "Sinais que você já viu · +15 XP"}</span>
+            <span className="muted">{progress.challenge_done_today ? "Feito hoje. Pode treinar de novo." : "Sinais que você já viu, +15 XP"}</span>
           </span>
         </Link>
       )}
@@ -146,7 +146,7 @@ function PracticeCards({ progress }: { progress: Progress }) {
           <span>
             <strong>Revisar erros</strong>
             <span className="muted">
-              {progress.review_signs} {progress.review_signs === 1 ? "sinal" : "sinais"} para treinar · +10 XP
+              {progress.review_signs} {progress.review_signs === 1 ? "sinal" : "sinais"} para treinar, +10 XP
             </span>
           </span>
         </Link>
@@ -246,7 +246,7 @@ function ExamNode({ theme, progress, isCurrent }: { theme: Theme; progress: Prog
       </Link>
       <span className="node-title">{title}</span>
       <span className="node-sub muted">
-        {passed ? `aprovada · ${percent(s.bestScore)}%` : `mínimo ${percent(theme.exam.pass_score)}%`}
+        {passed ? `aprovada com ${percent(s.bestScore)}%` : `mínimo ${percent(theme.exam.pass_score)}%`}
       </span>
     </div>
   );

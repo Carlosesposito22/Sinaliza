@@ -1,56 +1,59 @@
 /* =========================================================================================
    Sinaliza: tokens de design (cores, tipografia, raios, sombras) e base da página.
-   A paleta sai da logo (public/logos/logo.png): azul-céu da moldura e azul-royal da mão.
-   Cores de apoio têm papel fixo: amarelo = XP e desafio, laranja = sequência e revisão,
-   verde = acerto, coral = erro, roxo = conquistas, turquesa = texto em sinais.
+   A paleta sai da logo (public/logos/logo.png): azul royal da mão e azul-céu da moldura. A moldura de
+   quatro cantos (o "visor") é o elemento marcante e só emoldura o que o avatar mostra.
    Ordem dos arquivos: tokens.css → components.css → app/app.css (layout e telas).
    ========================================================================================= */
 
 :root {
-  /* marca */
-  --brand: #0b72d9;
-  --brand-strong: #0957ad;
-  --brand-sky: #14a3f7;
-  --brand-soft: #e4f1ff;
-  --brand-ink: #213a63; /* nome "SINALIZA" na marca */
+  /* marca: azul royal da mão (ações) e azul-céu da moldura (o "visor", foco) */
+  --brand: #0a5bc4;
+  --brand-strong: #084a9f;
+  --brand-sky: #1e9bf0;
+  --brand-soft: #e7f0fc;
+  --brand-ink: #17233b;
+  --on-brand: #ffffff; /* texto sobre o azul da marca */
 
-  /* apoio */
-  --blue: #0b72d9;
-  --yellow: #f5b400;
-  --yellow-strong: #db9a00;
-  --orange: #ff7a2f;
-  --green: #12b886;
-  --purple: #7c5cfa;
-  --teal: #0aa9b8;
-  --coral: #f04e62;
+  /* apoio, com papel fixo e poucas cores: âmbar = XP, sequência e desafio; verde = acerto; coral = erro.
+     Os nomes antigos (orange, purple, teal...) apontam para essas mesmas cores, para as telas não se
+     encherem de enfeite. */
+  --amber: #b77900;
+  --blue: var(--brand);
+  --yellow: #e8a400;
+  --yellow-strong: var(--amber);
+  --orange: var(--amber);
+  --green: #13875f;
+  --purple: var(--brand);
+  --teal: var(--brand);
+  --coral: #d64545;
 
   /* estados */
-  --success: #12a877;
-  --error: #e5484d;
-  --warning: #f59e0b;
+  --success: #13875f;
+  --error: #d64545;
+  --warning: var(--amber);
 
   /* superfícies e texto */
-  --bg: #f4f8fe;
-  --bg-tint: #e6f1ff;
+  --bg: #f3f6fa;
+  --bg-tint: #eaf0f8;
   --surface: #ffffff;
-  --surface-2: #f6f9fe;
-  --border: #dbe5f3;
-  --border-strong: #c2d2e8;
-  --text: #0e1b33;
-  --muted: #5a6a85;
+  --surface-2: #f6f8fb;
+  --border: #dde4ee;
+  --border-strong: #c3cedd;
+  --text: #17233b;
+  --muted: #56637a;
 
-  /* forma */
-  --radius-sm: 10px;
-  --radius: 16px;
-  --radius-lg: 24px;
-  --shadow-sm: 0 1px 2px rgba(14, 27, 51, 0.06), 0 1px 1px rgba(14, 27, 51, 0.04);
-  --shadow-md: 0 8px 20px rgba(13, 45, 100, 0.08);
-  --shadow-lg: 0 20px 44px rgba(11, 72, 170, 0.16);
-  --ring: 0 0 0 4px color-mix(in srgb, var(--brand) 24%, transparent);
+  /* forma: o raio cai com a hierarquia (palco > cartão > controle) */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgba(23, 35, 59, 0.06);
+  --shadow-md: 0 6px 16px rgba(23, 35, 59, 0.07);
+  --shadow-lg: 0 16px 36px rgba(23, 35, 59, 0.12);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--brand-sky) 35%, transparent);
 
-  /* tipografia: Montserrat nos títulos (próxima da logo), Nunito no texto */
-  --font-display: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* tipografia: uma família; o peso faz a hierarquia */
+  --font-display: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* cor do tema em uso (aula, prova, treino); as telas redefinem */
   --theme: var(--brand);
@@ -58,39 +61,35 @@
   color-scheme: light;
 }
 
-/* Tema escuro: opcional, ligado pela pessoa (ThemeToggle grava data-theme no <html>). O padrão é o claro,
-   branco e azul, que é a identidade do Sinaliza. */
+/* Tema escuro: opcional, ligado pela pessoa (ThemeToggle grava data-theme no <html>). O padrão é o claro. */
 :root[data-theme="dark"] {
-  --brand: #3d9bff;
-  --brand-strong: #1f7eea;
-  --brand-sky: #4cb8ff;
-  --brand-soft: #142a4c;
-  --brand-ink: #eaf2ff;
+  --brand: #4c9dff;
+  --brand-strong: #2f83ea;
+  --brand-sky: #52b6ff;
+  --brand-soft: #16284a;
+  --brand-ink: #e8eefa;
+  --on-brand: #0c1424;
 
-  --blue: #3d9bff;
-  --yellow: #ffc83d;
-  --yellow-strong: #f2b31f;
-  --orange: #ff8c4a;
-  --green: #2fd39c;
-  --purple: #9b84ff;
-  --teal: #2cc6d4;
-  --coral: #ff6b7d;
+  --amber: #f0b43c;
+  --yellow: #f0b43c;
+  --green: #3ccf97;
+  --coral: #ff7a7a;
 
-  --success: #2fd39c;
-  --error: #ff6b6f;
+  --success: #3ccf97;
+  --error: #ff7a7a;
 
-  --bg: #0a1324;
-  --bg-tint: #0f1d36;
-  --surface: #111d33;
-  --surface-2: #15233d;
-  --border: #22324f;
-  --border-strong: #2e4266;
-  --text: #eaf1ff;
-  --muted: #93a4c2;
+  --bg: #0c1424;
+  --bg-tint: #101b31;
+  --surface: #121d33;
+  --surface-2: #16233c;
+  --border: #24324d;
+  --border-strong: #31436a;
+  --text: #e8eefa;
+  --muted: #9aa8c2;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.45);
 
   color-scheme: dark;
 }
@@ -112,8 +111,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 17px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -122,8 +121,9 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--font-display);
+  font-weight: 800;
   line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -142,7 +142,7 @@ svg {
 }
 
 :focus-visible {
-  outline: 3px solid var(--brand);
+  outline: 3px solid var(--brand-sky);
   outline-offset: 2px;
 }
 

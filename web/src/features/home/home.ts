@@ -25,7 +25,7 @@ export function nextAction(path: PathResponse | null, progress: Progress | null)
       return {
         to: `/licao/${lesson.id}`,
         label: redo ? "Refazer aula" : started ? "Continuar" : "Começar a primeira aula",
-        detail: `${theme.title} · ${lesson.title}`,
+        detail: `Tema ${theme.title}, aula ${lesson.title}`,
       };
     }
   }

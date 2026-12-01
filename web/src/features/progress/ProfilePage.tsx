@@ -29,7 +29,7 @@ export function ProfilePage() {
           <Medal size={18} className="ic ic-medal" aria-hidden="true" /> Nível {progress.level}
         </h2>
         <p>
-          {progress.xp} XP no total · faltam {progress.xp_to_next_level} XP para o nível {progress.level + 1}
+          {progress.xp} XP no total. Faltam {progress.xp_to_next_level} XP para o nível {progress.level + 1}
         </p>
         <div className="bar" role="progressbar" aria-label="Progresso no nível" aria-valuemin={0} aria-valuemax={100} aria-valuenow={level}>
           <div className="bar-fill" style={{ width: `${level}%` }} />
@@ -50,7 +50,7 @@ export function ProfilePage() {
           <Target size={18} className="ic ic-zap" aria-hidden="true" /> Meta de hoje
         </h2>
         <p>
-          {progress.xp_today}/{progress.daily_goal_xp} XP{progress.goal_reached_today ? " · cumprida!" : ""}
+          {progress.xp_today}/{progress.daily_goal_xp} XP{progress.goal_reached_today ? ", meta cumprida" : ""}
         </p>
         <div className="bar" role="progressbar" aria-label="Meta de hoje" aria-valuemin={0} aria-valuemax={100} aria-valuenow={goal}>
           <div className={progress.goal_reached_today ? "bar-fill done" : "bar-fill"} style={{ width: `${goal}%` }} />
