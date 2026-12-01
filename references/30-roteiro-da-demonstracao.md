@@ -40,7 +40,7 @@ Roteiro da apresentação (entregável 10) e da demonstração automática (entr
 - **Texto com várias frases** é tratado como uma frase só.
 - **Embarcado simulado:** os totens são programas que imitam o dispositivo; não há hardware. O broker roda sem senha nem TLS (uso local).
 - **Privacidade:** a API só grava o texto das origens simuladas (simulador e totens, que só mandam frases públicas) ou com opt-in, e o texto é apagado depois de 30 dias; falta o aviso de privacidade na interface do web.
-- **Trilha de aprendizado do web:** depende de endpoints `/learn/*` que só existem no mock.
+- **Trilha de aprendizado do web:** os endpoints `/learn/*` ainda são o código do mock (serviço `trilha` no compose), não a API real; o progresso fica em memória e some quando o container reinicia. A trilha é regra, não ML.
 - **Infraestrutura:** o modelo (864 MB) pede ~2,8 GB na carga; o perfil `completo` do treino leva horas num Docker de 2 CPUs.
 
 ## Perguntas prováveis
@@ -72,5 +72,5 @@ O script confere os serviços, mostra o modelo registrado e a versão em uso, cl
 | API mostra `lista-fixa (modelo indisponível)` | não há `sinaliza-t1` no MLflow (máquina nova) | esperar o bootstrap terminar, ou rodar o DAG `treino_t1`; na demonstração, mostrar que o plano B funciona |
 | Painel sem indicadores | o DAG `monitoramento` ainda não rodou | disparar o DAG no Airflow (ou `python -m textgloss.monitor`) |
 | API saiu do ar com `exit 137` | memória do Docker | subir a API antes do Airflow (o compose já faz); fechar outros programas; `SINALIZA_USE_MODEL=false` como último recurso |
-| Aba Trilha do web mostra "Not Found" | `/learn/*` só existe no `mock-api` | usar o Tradutor; a trilha é da parte web |
+| Aba Trilha do web mostra "Not Found" | serviço `trilha` fora do ar, ou o `web` foi construído antes de o nginx repassar `/api/learn/` | `docker compose up -d --build trilha web` e recarregar a página |
 | Tudo travado | — | `docker compose down` e `docker compose up -d --build`; o estado fica nos volumes |

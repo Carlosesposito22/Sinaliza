@@ -163,6 +163,15 @@ services:
     ports:
       - "8000:8000"
 
+  # Trilha de aprendizado (`/learn/*`) para o web do compose: a API real ainda não tem esses
+  # endpoints. Mesmo código do `mock-api`, sem porta no host (o nginx do `web` repassa só
+  # `/api/learn/` para cá; o tradutor continua na `api` com o modelo). Regra, não ML.
+  # O progresso fica em memória e some ao reiniciar o container.
+  trilha:
+    build:
+      context: .
+      dockerfile: mock-api/Dockerfile
+
   api:
     build:
       context: .
@@ -244,6 +253,8 @@ services:
     depends_on:
       api:
         condition: service_healthy
+      trilha:
+        condition: service_started
 
 volumes:
   mosquitto-data:
