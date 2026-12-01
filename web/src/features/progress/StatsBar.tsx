@@ -1,5 +1,5 @@
 // Cabeçalho fixo da trilha: sequência, XP, nível e meta do dia.
-import { Flame, Medal, Zap } from "lucide-react";
+import { Check, Flame, Medal, Zap } from "lucide-react";
 import type { Progress } from "../../contract";
 import { goalPercent } from "../trail/trail";
 
@@ -22,9 +22,13 @@ export function StatsBar({ progress }: { progress: Progress }) {
       <div className="goal">
         <div className="goal-label">
           <span>Meta de hoje</span>
-          <span>
-            {progress.goal_reached_today ? "✔ cumprida! " : ""}
-            {progress.xp_today}/{progress.daily_goal_xp} XP
+          <span className="goal-value">
+            {progress.goal_reached_today && (
+              <>
+                <Check size={15} aria-hidden="true" /> Cumprida,{" "}
+              </>
+            )}
+            {progress.xp_today} de {progress.daily_goal_xp} XP
           </span>
         </div>
         <div

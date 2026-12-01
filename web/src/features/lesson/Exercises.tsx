@@ -2,6 +2,7 @@
 // `onAnswer(correto, detalhe)`; o detalhe (a resposta certa) aparece na barra de feedback.
 // Regra de conteúdo: o nome do sinal (glosa) nunca aparece antes da resposta, porque ele entrega a palavra.
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Check, X } from "lucide-react";
 import type { CheckResult } from "../../contract";
 import { checkAnswer } from "../../learnApi";
 import { usePlayGlosses } from "../../app/AvatarContext";
@@ -277,7 +278,7 @@ function CheckDetail({ result }: { result: CheckResult }) {
         <span className="review-signs inline">
           {result.signs.map((s, i) => (
             <span key={`${s.gloss}-${i}`} className={s.correct ? "ok" : "miss"}>
-              {s.correct ? "✓" : "✗"} {s.word}
+              {s.correct ? <Check aria-label="certo" /> : <X aria-label="errado" />} {s.word}
             </span>
           ))}
         </span>

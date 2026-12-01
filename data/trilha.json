@@ -40,7 +40,7 @@
       "id": "escola",
       "title": "Escola",
       "description": "A escola, estudar e pedidos da sala de aula",
-      "color": "#0b72d9",
+      "color": "#0a5bc4",
       "lessons": [
         { "id": "escola-1", "title": "A escola", "signs": ["ESCOLA", "CRIANÇA", "LIVRO", "BANHEIRO"] },
         { "id": "escola-2", "title": "Estudar", "signs": ["ESTUDO", "APRENDER", "ESCREVER", "BIBLIOTECA"] },
@@ -61,7 +61,7 @@
       "id": "familia",
       "title": "Família",
       "description": "Mãe, pai, filhos e a vida em casa",
-      "color": "#0f9d6e",
+      "color": "#0b7285",
       "lessons": [
         { "id": "familia-1", "title": "Pais e filhos", "signs": ["MÃE", "PAI", "FILHO", "FILHA"] },
         { "id": "familia-2", "title": "Mais parentes", "signs": ["IRMÃ", "TIO", "TIA", "BEBÊ"] },
@@ -82,7 +82,7 @@
       "id": "saude",
       "title": "Saúde",
       "description": "Médico, hospital e como você se sente",
-      "color": "#e5484d",
+      "color": "#4c4fc2",
       "lessons": [
         { "id": "saude-1", "title": "No hospital", "signs": ["MÉDICO", "ENFERMEIRA", "HOSPITAL", "DOENTE"] },
         { "id": "saude-2", "title": "Como você está", "signs": ["MEDICAMENTO", "TOSSE", "CANSADO", "DORMIR"] },

@@ -258,7 +258,7 @@ function ReviewItem({ q, onShow }: { q: QuestionResult; onShow: () => void }) {
       <ul className="review-signs" aria-label="Sinais">
         {q.signs.map((s, i) => (
           <li key={`${s.gloss}-${i}`} className={s.correct ? "ok" : "miss"}>
-            {s.correct ? "✓" : "✗"} {s.word}
+            {s.correct ? <Check aria-label="certo" /> : <X aria-label="errado" />} {s.word}
           </li>
         ))}
         {q.extra_words.map((w, i) => (
