@@ -30,6 +30,13 @@ export interface TranslateResponse {
   latency_ms: number;
 }
 
+// `GET /privacy` (regra, não ML): se a API guarda o texto digitado, por quantos dias e para quê.
+export interface PrivacyInfo {
+  stores_text: boolean;
+  retention_days: number;
+  purpose: string;
+}
+
 // ---- Trilha de aprendizado (v2: temas → aulas → prova) ----
 // Regra, não ML. Cada tema (escola, família...) tem aulas de sinais e de frases e termina numa prova:
 // o avatar sinaliza sem legenda e a pessoa escreve o que entendeu. Nota >= pass_score libera o próximo

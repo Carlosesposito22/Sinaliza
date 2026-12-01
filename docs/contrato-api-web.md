@@ -50,6 +50,7 @@ py -3.12 -m venv .venv
 | Método e caminho | Quem implementa a versão real | O que faz |
 | --- | --- | --- |
 | `GET /health` | API | `{"status":"ok","contract_version":"2","mock":false,"model":"sinaliza-t1/1"}` (`model` pode ser `"lista-fixa"` quando o modelo não está disponível) |
+| `GET /privacy` | API | `{"stores_text":false,"retention_days":30,"purpose":"..."}`: se a API guarda o texto digitado no tradutor e por quantos dias (regra, não ML). O web mostra o aviso de privacidade abaixo do campo de texto com isso (acrescentado em 2026-11-30, ainda v2) |
 | `POST /translate` | **ML** | texto → glosas, com a decisão do modelo por palavra |
 | `GET /vocabulary` | API (existe) | os 210 sinais |
 | `GET /categories` | API (existe) | frases de exemplo por categoria |

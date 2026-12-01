@@ -37,7 +37,7 @@ texto ──► classificador T1 (ML) ──► decisões por palavra ──► 
 ```
 
 0. **Classificador T1 (ML nosso).** `infer.T1Classifier.decide` roda o spaCy no texto (os mesmos atributos do treino) e devolve, para cada palavra, a probabilidade de MANTER (`>= 0,5` é MANTER). As decisões são alinhadas às palavras do `\w+` pela **posição em caracteres** (o spaCy e a regex quebram palavras de forma diferente). Regras que decorrem disso:
-   - **DESCARTAR** → `kind: "function"`, sem sinal, **mesmo que a palavra esteja no vocabulário**. É o modelo que manda; para o vocabulário curado vencer, `SINALIZA_MODEL_DISCARDS_KNOWN=false` (a palavra conhecida vira `exact` com `decision: DESCARTAR`);
+   - **DESCARTAR** → `kind: "function"`, sem sinal, **a não ser que a palavra esteja no vocabulário curado**: aí ela vira `exact` com `decision: DESCARTAR` (o vocabulário vence e o web mostra "descartar (o vocabulário venceu)"). **Decidido em 2026-11-30** (`SINALIZA_MODEL_DISCARDS_KNOWN=false` é o padrão): com o `sinaliza-t1/1` na pilha real, nas 57 frases de exemplo (`data/phrases.json`) o modelo descartou **5 de 158 sinais curados**, e os 5 eram erros ("dorme" 0,39, "compro" 0,17, "imprime" 0,39, "quero" 0,15, "Parabéns" 0,13). Com o vocabulário vencendo, as 57 frases dão os 158 sinais. O modelo continua decidindo as palavras **fora** do vocabulário (aproximar ou descartar) e a decisão dele aparece em todas as palavras. `SINALIZA_MODEL_DISCARDS_KNOWN=true` volta a deixar o modelo descartar qualquer palavra;
    - **MANTER** → segue para tabela/lema (`exact`), aproximação (`approx`) ou `ignored`;
    - **formas de várias palavras da tabela** ("dor de cabeça") vencem o modelo (regra): a `probability` delas é a média das palavras e a `decision` sai da média;
    - palavra que o spaCy não cobriu cai na lista fixa só para ela.
@@ -59,6 +59,10 @@ Isto **não é tradução para Libras**: é a sequência de sinais isolados na o
 ### `GET /health` → `{"status": "ok", "contract_version": "2", "mock": false, "model": "sinaliza-t1/1"}`
 
 `model` é quem decide as palavras agora: `"sinaliza-t1/<versão>"`, `"lista-fixa (carregando o modelo)"`, `"lista-fixa (modelo indisponível)"` (a tentativa terminou sem modelo, ex.: nada registrado no MLflow) ou `"lista-fixa"` (modelo desligado). O `/health` responde logo; o modelo (864 MB) leva de 10 a 20 s para chegar.
+
+### `GET /privacy` → `{"stores_text": false, "retention_days": 30, "purpose": "..."}`
+
+Regra, não ML (2026-11-30). Diz ao web se a API guarda o texto digitado (`SINALIZA_LOG_TEXT`), por quantos dias (`SINALIZA_RETENCAO_DIAS`, quem apaga é o DAG `monitoramento`) e para quê. O tradutor do web mostra o aviso de privacidade abaixo do campo de texto conforme essa resposta; sem resposta, só pede para não digitar dado pessoal.
 
 ### `GET /ready` → `{"status": "ready"}` ou 503
 
@@ -144,7 +148,7 @@ Escolhido quando `SINALIZA_MOTIONS` aponta para um arquivo `.npz` de movimentos 
 
 ## Docker
 
-**Fase 8 (2026-11-05):** a imagem agora é Python 3.12 com `requirements-ml.txt` e o modelo `pt_core_news_md` do spaCy (**1,43 GB**), e copia só `config.py`, `features.py`, `infer.py` e `monitor.py` do `textgloss`. O serviço `api` do compose define `MLFLOW_TRACKING_URI`, `SINALIZA_MODEL_CACHE` (volume `modelcache`, para não baixar o modelo a cada subida), `SINALIZA_LOG_DATABASE_URL` e `SINALIZA_LOG_TEXT`, e depende de `postgres` e `mlflow`. **Memória (medida):** o modelo chega a ~2,2 a 2,8 GB na carga e fica em ~1,26 GB (carregou em ~13 s no compose normal, em 2026-11-05; suba a API antes do Airflow); ver [`14-como-rodar-e-testar.md`](14-como-rodar-e-testar.md). Variáveis: `SINALIZA_USE_MODEL=false` (só lista fixa), `SINALIZA_MODEL_VERSION` (fixa a versão; padrão é a mais alta), `SINALIZA_MODEL_DISCARDS_KNOWN=false`. Para rodar fora do Docker, com o `textgloss` na raiz: `$env:PYTHONPATH=".."`.
+**Fase 8 (2026-11-05):** a imagem agora é Python 3.12 com `requirements-ml.txt` e o modelo `pt_core_news_md` do spaCy (**1,43 GB**), e copia só `config.py`, `features.py`, `infer.py` e `monitor.py` do `textgloss`. O serviço `api` do compose define `MLFLOW_TRACKING_URI`, `SINALIZA_MODEL_CACHE` (volume `modelcache`, para não baixar o modelo a cada subida), `SINALIZA_LOG_DATABASE_URL` e `SINALIZA_LOG_TEXT`, e depende de `postgres` e `mlflow`. **Memória (medida):** o modelo chega a ~2,2 a 2,8 GB na carga e fica em ~1,26 GB (carregou em ~13 s no compose normal, em 2026-11-05; suba a API antes do Airflow); ver [`14-como-rodar-e-testar.md`](14-como-rodar-e-testar.md). Variáveis: `SINALIZA_USE_MODEL=false` (só lista fixa), `SINALIZA_MODEL_VERSION` (fixa a versão; padrão é a mais alta), `SINALIZA_MODEL_DISCARDS_KNOWN` (padrão `false` desde 2026-11-30: o vocabulário curado vence). Para rodar fora do Docker, com o `textgloss` na raiz: `$env:PYTHONPATH=".."`.
 
 O build da API usa a **raiz do repositório** como contexto para copiar `data/vocabulary.json` e `data/phrases.json` para `/srv/data/`. O `docker-compose.yml` monta a pasta de movimentos do host em `/srv/motions` (somente leitura) e aponta `SINALIZA_MOTIONS` para `/srv/motions/motions.npz`:
 

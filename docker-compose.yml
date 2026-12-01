@@ -169,11 +169,16 @@ services:
       SINALIZA_MODEL_CACHE: /srv/model-cache
       # "false": não carrega o modelo e usa só a lista fixa (para Docker com pouca memória; ver references/14).
       SINALIZA_USE_MODEL: ${SINALIZA_USE_MODEL:-true}
+      # "false" (padrão): o vocabulário curado vence quando o modelo descarta uma palavra que tem sinal; "true": o
+      # modelo pode descartar qualquer palavra. Ver references/12-api.md.
+      SINALIZA_MODEL_DISCARDS_KNOWN: ${SINALIZA_MODEL_DISCARDS_KNOWN:-false}
       # Cada frase atendida é gravada em `inferencias` (monitoramento e painel). O TEXTO só é gravado para o
       # simulador ou se SINALIZA_LOG_TEXT=true (o texto digitado pode ter dado pessoal); o DAG
       # `monitoramento` apaga o texto depois de SINALIZA_RETENCAO_DIAS.
       SINALIZA_LOG_DATABASE_URL: postgresql+psycopg://sinaliza:${POSTGRES_PASSWORD:-sinaliza}@postgres:5432/sinaliza
       SINALIZA_LOG_TEXT: ${SINALIZA_LOG_TEXT:-false}
+      # Só para o aviso de privacidade do web (`GET /privacy`); quem apaga é o DAG `monitoramento`.
+      SINALIZA_RETENCAO_DIAS: ${SINALIZA_RETENCAO_DIAS:-30}
       # Trilha de aprendizado (`/learn/*`, regra, não ML): o progresso de cada perfil anônimo fica na tabela
       # `progresso_trilha` e sobrevive a reinícios. Sem esta variável, fica em memória.
       SINALIZA_LEARN_DATABASE_URL: postgresql+psycopg://sinaliza:${POSTGRES_PASSWORD:-sinaliza}@postgres:5432/sinaliza

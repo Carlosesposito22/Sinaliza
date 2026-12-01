@@ -80,8 +80,17 @@ def test_with_model_the_response_has_decisions_version_and_latency(monkeypatch, 
     assert by_word["dor de cabeça"]["decision"] == "MANTER"
 
 
-def test_model_discard_removes_a_known_word_from_the_glosses(monkeypatch, log):
+def test_by_default_the_curated_vocabulary_wins_over_a_model_discard(monkeypatch, log):
     use_model(monkeypatch, FakeClassifier({"escola": 0.1}))
+    body = client.post("/translate", json={"text": "mãe escola hospital"}).json()
+    assert body["glosses"] == ["MÃE", "ESCOLA", "HOSPITAL"]
+    escola = next(m for m in body["matches"] if m["word"] == "escola")
+    assert (escola["kind"], escola["decision"], escola["probability"]) == ("exact", "DESCARTAR", 0.1)
+
+
+def test_model_discard_removes_a_known_word_when_allowed(monkeypatch, log):
+    use_model(monkeypatch, FakeClassifier({"escola": 0.1}))
+    monkeypatch.setattr(main.text_to_gloss, "model_discards_known", True)
     body = client.post("/translate", json={"text": "mãe escola hospital"}).json()
     assert body["glosses"] == ["MÃE", "HOSPITAL"]
 

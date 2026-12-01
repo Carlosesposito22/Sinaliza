@@ -32,7 +32,7 @@ Isso vira um requisito transversal, o **R0**, que vale para todos os outros:
 
 > Em 2026-11-02 o Carlos relatou que o orientador concordou que a glosa é a forma mais adequada. A formulação exata do modelo (classificação por palavra, T1) é escolha nossa dentro desse caminho e deve ser justificada no baseline (entregável 3).
 
-## Quadro-resumo (atualizado em 2026-11-08)
+## Quadro-resumo (atualizado em 2026-11-30)
 
 | # | Entregável | Fase do plano | Situação |
 | --- | --- | --- | --- |
@@ -43,9 +43,9 @@ Isso vira um requisito transversal, o **R0**, que vale para todos os outros:
 | 5 | Otimização de hiperparâmetros (Optuna) | 5 | **Feito** (2026-11-02): Random Forest 0,852 → 0,884 |
 | 6 | Validação cruzada e generalização | 6 | **Feito** (2026-11-02): teste final do Random Forest otimizado F1-macro 0,885, contra 0,823 da lista fixa |
 | 7 | Integração do modelo ao pipeline | 8 | **Feito** (2026-11-08: modelo na API, simulador, gravação, monitoramento e demonstração automática 7/7) |
-| 8 | Conteinerização com Docker Compose | 9 | **Quase feito** (2026-11-08: pilha completa testada numa cópia limpa (perfil `demo`, demonstração automática 7/7); perfil `completo` inteiro executado em 2026-11-15: 1 h 28 min, F1-macro 0,885 no teste) |
-| 9 | Dashboard integrado | 10 | **Feito** (2026-11-07: painel Streamlit com 4 abas, verificado com dados reais, 24 testes; usa o `monitoramento` para os indicadores) |
-| 10 | Apresentação da solução completa | 11 | **Quase feito** (2026-11-08: deck de 14 slides e roteiro prontos; faltam 3 números do slide 5 e ensaiar) |
+| 8 | Conteinerização com Docker Compose | 9 | **Feito** (2026-11-30: pilha final com web integrado à API, 10 serviços, um comando, demonstração 8/8; antes, 2026-11-08: pilha completa testada numa cópia limpa (perfil `demo`, demonstração automática 7/7); perfil `completo` inteiro executado em 2026-11-15: 1 h 28 min, F1-macro 0,885 no teste) |
+| 9 | Dashboard integrado | 10 | **Feito** (2026-11-07: painel Streamlit, verificado com dados reais; usa o `monitoramento` para os indicadores. Hoje 6 abas, com Totens (MQTT) desde 2026-11-14 e Trilha (web) desde 2026-11-30; 31 testes) |
+| 10 | Apresentação da solução completa | 11 | **Feito** (2026-11-30: deck refeito com o MQTT, os números da conferência e a trilha do web; roteiro `30`; falta só ensaiar com o grupo) |
 
 ---
 
@@ -138,7 +138,7 @@ Isso vira um requisito transversal, o **R0**, que vale para todos os outros:
 
 > Conteinerização da solução utilizando Docker Compose. A equipe deverá disponibilizar um ambiente reproduzível contendo os principais serviços da arquitetura (broker MQTT, banco de dados, Airflow, MLflow, API e demais componentes necessários), permitindo a execução completa da solução por meio de um único comando.
 
-- [x] Serviços `api` e `web` (verificado em 2026-10-19; falta reverificar com a versão final)
+- [x] Serviços `api` e `web` (verificado em 2026-10-19; reverificado com a versão final em 2026-11-30: o web usa a API real no tradutor e na trilha `/learn/*`, com o progresso no Postgres)
 - [x] `postgres` (compose, healthcheck; 2026-11-02)
 - [x] `mlflow` (compose, backend no Postgres; 2026-11-02)
 - [x] `airflow` (compose + `Dockerfile`, Airflow 3.1.5 standalone, 2026-11-05; 4 DAGs carregam sem erro)

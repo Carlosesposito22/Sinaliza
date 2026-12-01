@@ -804,6 +804,39 @@
         }
       }
     },
+    "/privacy": {
+      "get": {
+        "summary": "Privacy",
+        "description": "O que a API guarda do que a pessoa digita, para o web mostrar o aviso certo (regra, não ML).\n\nPor padrão o texto não é guardado: ficam só números do monitoramento do modelo. Com `SINALIZA_LOG_TEXT=true`,\no texto fica até o DAG `monitoramento` apagá-lo, depois de `SINALIZA_RETENCAO_DIAS` dias.",
+        "operationId": "privacy_privacy_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "type": "object",
+                  "title": "Response Privacy Privacy Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/ready": {
       "get": {
         "summary": "Ready",

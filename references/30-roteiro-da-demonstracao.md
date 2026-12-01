@@ -1,6 +1,6 @@
 # Roteiro da demonstração ponta a ponta
 
-Roteiro da apresentação (entregável 10) e da demonstração automática (entregável 7). Percorre o mesmo fluxo do [`24`](24-pipeline-de-dados-ponta-a-ponta.md) (R0.6): **dados → Airflow → treino no MLflow → modelo → API → dados novos → monitoramento → painel**. Dura cerca de **12 minutos** falando; a demonstração automática (`python -m textgloss.demo`) cobre os passos 5 a 7 sem ninguém clicar.
+Roteiro da apresentação (entregável 10; deck refeito em 2026-11-30, 15 slides, artefato privado "Sinaliza · apresentação final") e da demonstração automática (entregável 7). Percorre o mesmo fluxo do [`24`](24-pipeline-de-dados-ponta-a-ponta.md) (R0.6): **dados → Airflow → treino no MLflow → modelo → API → dados novos → monitoramento → painel**. Dura cerca de **12 minutos** falando; a demonstração automática (`python -m textgloss.demo`) cobre os passos 5 a 7 sem ninguém clicar.
 
 **Mensagem central (diga logo no começo):** o Sinaliza recebe texto em português e mostra a **sequência de sinais** correspondente (não é tradução de Libras). O **machine learning** está em um ponto preciso: um classificador, treinado por nós, que decide **palavra por palavra** se ela vira sinal. Ele supera por 6 pontos a lista fixa que usávamos antes (F1-macro 0,885 contra 0,823 no teste final).
 
@@ -28,7 +28,7 @@ Roteiro da apresentação (entregável 10) e da demonstração automática (entr
 | 1 min | **4. Airflow** | O fluxo é automático: quatro DAGs (ingestão, preparação, treino, monitoramento). Numa máquina limpa o Airflow roda tudo sozinho na primeira subida. | Airflow: grafo do `treino_t1` e o `monitoramento` | O DAG `treino_t1` orquestra o ML |
 | 2 min | **5. Inferência ao vivo** | A API usa o modelo `sinaliza-t1` do MLflow. Para cada palavra devolve a decisão e a probabilidade. Mostre uma palavra que o modelo descarta ("o", "está") e uma que mantém ("filho", "dor"). | Web (aba Tradutor) com "O filho está com dor de cabeça."; depois a API em `/docs` ou `python -m textgloss.demo` (passo 3), que mostra `MANTER`/`DESCARTAR` e a probabilidade | **O modelo decide aqui** |
 | 2 min | **6. Aquisição (embarcado + MQTT) e monitoramento** | Dois totens de atendimento simulados (o sistema embarcado) publicam frases no broker MQTT; o receptor grava cada mensagem no Postgres e pede a inferência ao modelo pela API; o DAG `monitoramento` consolida por hora. O simulador de uso só gera volume. | aba **Totens (MQTT)** do painel; `docker compose exec mosquitto mosquitto_sub -t 'sinaliza/totens/#' -v`; o DAG no Airflow | O modelo classifica, sozinho, os dados que chegam do embarcado |
-| 1 min | **7. Painel** | Monitoramento em tempo de execução: frases por hora, latência, palavras sem sinal, decisões incertas, últimas inferências, versão e métricas do modelo, estado dos serviços. | Painel, abas Visão geral, Inferências, Modelo e Serviços | Mostra a saída do modelo, sem ML novo |
+| 1 min | **7. Painel** | Monitoramento em tempo de execução: frases por hora, latência, palavras sem sinal, decisões incertas, últimas inferências, versão e métricas do modelo, estado dos serviços. | Painel, abas Visão geral, Inferências, Trilha (web), Modelo e Serviços | Mostra a saída do modelo, sem ML novo |
 | 2 min | **8. Limitações e próximos passos** | Ver abaixo. | Slide de limitações | — |
 
 ## Limitações (diga com franqueza)
@@ -36,10 +36,10 @@ Roteiro da apresentação (entregável 10) e da demonstração automática (entr
 - **O modelo decide quais sinais entram, não a ordem.** A saída segue a ordem do português ("português sinalizado"); a ordem da Libras exigiria outro modelo (ex.: seq2seq).
 - **Nenhuma validação por pessoas surdas** ou falantes de Libras. Sinais, aproximações e frases são propostas não validadas.
 - **Ruído nos rótulos:** o rótulo vem de um alinhamento automático; a equipe conferiu 200 palavras à mão: 8,1% de rótulos errados no geral, quase todos palavras marcadas `DESCARTAR` que o intérprete manteve com outra forma (16% nessa classe, contra 1% em `MANTER`). Detalhes na seção 8 do notebook 02.
-- **O modelo erra:** descarta "preciso" (o spaCy o trata como adjetivo) e oscila em "eu"; fora do domínio (outro tipo de texto) o desempenho cai de 2 a 4 pontos; o ganho sobre a lista fixa é de 6 pontos, não um salto.
+- **O modelo erra:** descarta verbos conjugados como "quero", "compro" e "dorme" (nas 57 frases de exemplo, 5 de 158 sinais) e oscila em "eu"; desde 2026-11-30 o vocabulário curado vence quando o modelo descarta uma palavra que tem sinal, e o web mostra isso; fora do domínio (outro tipo de texto) o desempenho cai de 2 a 4 pontos; o ganho sobre a lista fixa é de 6 pontos, não um salto.
 - **Texto com várias frases** é tratado como uma frase só.
 - **Embarcado simulado:** os totens são programas que imitam o dispositivo; não há hardware. O broker roda sem senha nem TLS (uso local).
-- **Privacidade:** a API só grava o texto das origens simuladas (simulador e totens, que só mandam frases públicas) ou com opt-in, e o texto é apagado depois de 30 dias; falta o aviso de privacidade na interface do web.
+- **Privacidade:** a API só grava o texto das origens simuladas (simulador e totens, que só mandam frases públicas) ou com opt-in, e o texto é apagado depois de 30 dias; o web mostra o aviso de privacidade conforme o que a API guarda (`GET /privacy`).
 - **Trilha de aprendizado do web:** é regra, não ML. O perfil é anônimo (um id no navegador): trocar de navegador começa do zero. O progresso fica no Postgres (`progresso_trilha`).
 - **Infraestrutura:** o modelo (864 MB) pede ~2,8 GB na carga; o perfil `completo` do treino leva horas num Docker de 2 CPUs.
 
@@ -58,7 +58,7 @@ Roteiro da apresentação (entregável 10) e da demonstração automática (entr
 ## Demonstração automática
 
 ```powershell
-python -m textgloss.demo            # percorre os 7 passos e sai com código 0 se todos passarem
+python -m textgloss.demo            # percorre os 8 passos e sai com código 0 se todos passarem
 python -m textgloss.demo --n 40     # com mais frases do simulador
 ```
 

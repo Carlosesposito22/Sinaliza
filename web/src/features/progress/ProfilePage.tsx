@@ -1,5 +1,5 @@
 // Perfil: XP, nível, sequência e o que a pessoa já concluiu. Tudo vem de GET /learn/progress e /learn/path
-// (via LearnContext). O perfil é anônimo: o id fica guardado só neste navegador.
+// (via LearnContext). O perfil é anônimo: um id aleatório, guardado neste navegador, liga o progresso salvo na API.
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "../../ui/ThemeToggle";
 import { Medal, Target } from "lucide-react";
@@ -21,7 +21,7 @@ export function ProfilePage() {
   return (
     <main className="profile">
       <h1>Seu progresso</h1>
-      <p className="muted">Perfil anônimo, guardado só neste navegador.</p>
+      <p className="muted">Perfil anônimo: um código aleatório guardado neste navegador liga você ao seu progresso no servidor, sem nome nem e-mail.</p>
 
       <section className="card" aria-labelledby="nivel">
         <h2 id="nivel">

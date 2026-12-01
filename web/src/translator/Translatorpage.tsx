@@ -1,6 +1,16 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Languages } from "lucide-react";
-import { fetchCategories, fetchVocabulary, translate, type Category, type TranslateResponse, type WordMatch } from "../api";
+import {
+  fetchCategories,
+  fetchPrivacy,
+  fetchVocabulary,
+  privacyNotice,
+  translate,
+  type Category,
+  type PrivacyInfo,
+  type TranslateResponse,
+  type WordMatch,
+} from "../api";
 import { useAvatarGlosses } from "../app/AvatarContext";
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;
@@ -33,9 +43,11 @@ function MatchWord({ match, model }: { match: WordMatch; model: boolean }) {
       </span>
     );
   }
+  const overruled = model && match.decision === "DESCARTAR";
   const title = [
     match.kind === "approx" ? `aproximada por similaridade (${percent(match.score)}): confira se o sinal serve` : null,
     decision,
+    overruled ? "o sinal entrou mesmo assim porque a palavra está no vocabulário curado" : null,
   ]
     .filter(Boolean)
     .join("; ") || undefined;
@@ -58,6 +70,7 @@ export function TranslatorPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [signCount, setSignCount] = useState<number | null>(null);
+  const [privacy, setPrivacy] = useState<PrivacyInfo | null>(null);
 
   useEffect(() => {
     fetchCategories()
@@ -66,6 +79,9 @@ export function TranslatorPage() {
     fetchVocabulary()
       .then((signs) => setSignCount(signs.length))
       .catch(() => setSignCount(null));
+    fetchPrivacy()
+      .then(setPrivacy)
+      .catch(() => setPrivacy(null));
   }, []);
 
   const run = async (value: string) => {
@@ -121,6 +137,7 @@ export function TranslatorPage() {
             {loading ? "Gerando…" : "Mostrar sinais"}
           </button>
         </div>
+        <p className="note privacy">{privacyNotice(privacy)}</p>
       </form>
 
       {categories.length > 0 && (
@@ -214,7 +231,9 @@ function ModelDecisions({ result }: { result: TranslateResponse }) {
           {result.matches.map((m, i) => (
             <tr key={`${m.word}-${i}`}>
               <td>{m.word}</td>
-              <td className={m.decision === "MANTER" ? "keep" : "drop"}>{m.decision === "MANTER" ? "manter" : "descartar"}</td>
+              <td className={m.decision === "MANTER" ? "keep" : "drop"}>
+                {m.decision === "MANTER" ? "manter" : m.gloss ? "descartar (o vocabulário venceu)" : "descartar"}
+              </td>
               {model && <td className="num">{percent(m.probability)}</td>}
               <td>{m.gloss ? `${m.kind === "approx" ? "~ " : ""}${m.gloss}` : "—"}</td>
             </tr>
@@ -222,8 +241,9 @@ function ModelDecisions({ result }: { result: TranslateResponse }) {
         </tbody>
       </table>
       <p className="note">
-        O modelo só decide se a palavra entra na sequência. Qual sinal ela vira vem do vocabulário curado (regra), e
-        palavras sem sinal são ignoradas mesmo quando o modelo as mantém.
+        O modelo decide se a palavra entra na sequência. Qual sinal ela vira vem do vocabulário curado (regra), e
+        palavras sem sinal são ignoradas mesmo quando o modelo as mantém. Quando o modelo descarta uma palavra que tem
+        sinal no vocabulário curado, o vocabulário vence e a linha mostra isso.
       </p>
     </details>
   );

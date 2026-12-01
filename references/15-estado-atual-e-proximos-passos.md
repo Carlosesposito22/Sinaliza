@@ -1,5 +1,18 @@
 # Estado atual e próximos passos
 
+## Fechamento (2026-11-30)
+
+**Todos os requisitos das duas cadeiras estão entregues** ([`23`](23-checklist-requisitos-ml.md) e [`33`](33-cruzamento-requisitos-am.md)). Fora do código ficam: o **ensaio** da apresentação com o grupo, a validação dos sinais por quem sabe Libras, a equipe confirmar o prazo de 30 dias antes de gravar o texto de usuários reais e a pergunta ao professor sobre os 10% que faltam nos pesos de AM.
+
+Feito nesta data:
+
+- **Pilha final reverificada.** `docker compose up -d --build --remove-orphans` subiu os 10 serviços (o contêiner órfão do antigo serviço `trilha` saiu), o web usa a API real no tradutor e na trilha (`/learn/*`, progresso no Postgres) e `python -m textgloss.demo` passou **8 de 8**. Testes: `src/textgloss` 60, `api` 127, `app` 31, `web` 44, todos passando.
+- **Aviso de privacidade no web.** `GET /privacy` na API (regra) diz se o texto é guardado e por quantos dias; o tradutor mostra o aviso conforme isso. O perfil da trilha explica que é anônimo e que o progresso fica no servidor. Ver [`16`](16-riscos-e-questoes-abertas.md).
+- **`SINALIZA_MODEL_DISCARDS_KNOWN`: decidido `false` (o vocabulário curado vence).** Na pilha real, nas 57 frases de exemplo, o modelo descartava 5 de 158 sinais curados, todos erros ("quero", "compro", "dorme", "imprime", "Parabéns"); com o vocabulário vencendo, as 57 frases dão os 158 sinais esperados. O modelo segue decidindo as palavras fora do vocabulário, e o web mostra "descartar (o vocabulário venceu)" quando o modelo é vencido. Ver [`12`](12-api.md).
+- **Painel com a aba Trilha (web)** (regra, não ML): perfis, ativos, aulas, provas, aprovação, desempenho por tema e sinais mais errados.
+- **Deck da apresentação refeito** (o antigo não abria mais): com o embarcado e o MQTT, os números da conferência dos rótulos e a trilha do web.
+- As pendências abaixo, de 2026-11-08, ficam como histórico: a "Trilha Not Found", o aviso de privacidade, a decisão do `DISCARDS_KNOWN`, o perfil `completo` e os números do slide 5 estão resolvidos.
+
 ## Retomada (atualizada em 2026-11-08, após a Fase 11)
 
 **Resumo.** Os 10 entregáveis do [checklist](23-checklist-requisitos-ml.md) têm entrega, com três pontas soltas (abaixo). O modelo do T1 (manter ou descartar cada palavra) é o **Random Forest otimizado**, F1-macro 0,885 no teste final contra 0,823 da lista fixa, registrado no MLflow como `sinaliza-t1` v1. O Airflow orquestra o pipeline (4 DAGs), a **API usa o `sinaliza-t1`** no `/translate` (com plano B), grava as frases, há um simulador de uso, um painel e uma **demonstração automática** (`python -m textgloss.demo`). **Testado em 2026-11-08 numa cópia limpa do repositório com a pilha inteira** (6 serviços, perfil `demo`): o Airflow rodou ingestão, preparação e treino sozinho e a demonstração passou 7 de 7. A documentação do R0 está em [`24`](24-pipeline-de-dados-ponta-a-ponta.md) e o roteiro da apresentação em [`30`](30-roteiro-da-demonstracao.md); o deck de 14 slides foi publicado como artefato privado.
