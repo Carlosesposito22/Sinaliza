@@ -218,6 +218,42 @@ def totems_tab(engine, since: datetime, tokens: dict) -> None:
     st.caption("Os totens são simulados e só enviam frases públicas (`data/phrases.json`), por isso o texto é gravado.")
 
 
+def trail_tab(engine, since: datetime, tokens: dict) -> None:
+    st.caption(
+        "Uso da **trilha de aprendizado** do web (`/learn/*`, **regra, não ML**): perfis anônimos, aulas e provas. "
+        "Lê a tabela `progresso_trilha`, que guarda só números do progresso, sem texto digitado nem dado pessoal."
+    )
+    try:
+        trail = data.load_trail(engine)
+    except Exception as error:
+        st.error(f"Não foi possível ler o progresso da trilha ({type(error).__name__}).")
+        return
+    if trail.empty:
+        st.info("Ninguém usou a trilha ainda. Ela fica no web, em http://localhost:5173.")
+        return
+    summary = data.trail_summary(trail, since)
+    cols = st.columns(5)
+    cols[0].metric("Perfis", summary["perfis"])
+    cols[1].metric("Ativos", summary["ativos"], help="Perfis com progresso salvo dentro da janela de tempo.")
+    cols[2].metric("Aulas", summary["aulas_concluidas"], help="Aulas concluídas, somando todos os perfis (refazer conta de novo).")
+    cols[3].metric("Provas", summary["provas"], help="Tentativas de prova, somando todos os perfis.")
+    cols[4].metric("Aprovação", pct(summary["aprovacao_por_prova"]),
+                   help="Aprovação por prova: aprovações / tentativas. A prova é corrigida por regra (nota ≥ 70%).")
+
+    st.subheader("Por tema")
+    themes = data.trail_by_theme(trail)
+    themes["melhor nota média"] = themes["melhor nota média"].map(lambda v: pct(v, 0))
+    st.dataframe(themes, hide_index=True, width="stretch")
+
+    st.subheader("Sinais mais errados")
+    weak = data.trail_weak_signs(trail)
+    if weak.empty:
+        st.info("Nenhum sinal na fila de revisão.")
+    else:
+        show(charts.barras_ordenadas(weak, "sinal", "perfis", tokens, "perfis com o sinal para revisar"))
+        st.caption("Sinais que as pessoas erraram e ainda não acertaram de novo. Ajudam a achar aulas difíceis.")
+
+
 def model_tab(config: data.Config, tokens: dict) -> None:
     in_use = data.api_model(config.api_url)
     registry = data.registered_model(config.mlflow_url)
@@ -306,14 +342,16 @@ def main() -> None:
             st.error(f"Não foi possível ler o banco ({type(error).__name__}). Veja a aba Serviços.")
             recent, hourly, totals = (pd.DataFrame(columns=data.RECENT_COLUMNS), pd.DataFrame(columns=data.HOURLY_COLUMNS),
                                       {"frases": 0, "pendentes": 0, "ultima": None, "primeira": None, "consolidado_ate": None})
-        tab_overview, tab_inferences, tab_totems, tab_model, tab_services = st.tabs(
-            ["Visão geral", "Inferências", "Totens (MQTT)", "Modelo", "Serviços"])
+        tab_overview, tab_inferences, tab_totems, tab_trail, tab_model, tab_services = st.tabs(
+            ["Visão geral", "Inferências", "Totens (MQTT)", "Trilha (web)", "Modelo", "Serviços"])
         with tab_overview:
             overview(config, hourly, totals, since, tokens)
         with tab_inferences:
             inferences(recent, since, tokens)
         with tab_totems:
             totems_tab(engine, since, tokens)
+        with tab_trail:
+            trail_tab(engine, since, tokens)
         with tab_model:
             model_tab(config, tokens)
         with tab_services:

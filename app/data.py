@@ -558,3 +558,66 @@ def training_comparison(mlflow_url: str, prefix: str) -> pd.DataFrame:
         if keep and name and value is not None and name not in latest:  # a run mais recente de cada modelo
             latest[name] = {"modelo": name, "etapa": stage, "f1_macro": value, "ml": name != "lista-fixa"}
     return pd.DataFrame(list(latest.values()), columns=columns).sort_values("f1_macro", ascending=False).reset_index(drop=True)
+
+
+# --- trilha de aprendizado do web (regra, não ML) -------------------------------------------------------------------
+# A tabela `progresso_trilha` vem de `api/app/learn/repository.py`: um JSON por perfil anônimo (id aleatório do
+# navegador), só com números do progresso. Não há texto digitado nem dado pessoal.
+
+TRAIL_COLUMNS = ["learner_id", "estado", "atualizado_em"]
+
+
+def load_trail(engine) -> pd.DataFrame:
+    """Uma linha por perfil da trilha, com o estado já lido do JSON (coluna `estado` vira dict)."""
+    if not _has_table(engine, "progresso_trilha"):
+        return pd.DataFrame(columns=TRAIL_COLUMNS)
+    frame = pd.read_sql(text(f"SELECT {', '.join(TRAIL_COLUMNS)} FROM progresso_trilha"), engine)
+    frame["estado"] = frame["estado"].map(json.loads)
+    frame["atualizado_em"] = pd.to_datetime(frame["atualizado_em"], utc=True)
+    return frame
+
+
+def trail_summary(trail: pd.DataFrame, since: datetime) -> dict:
+    """Indicadores da trilha: perfis, ativos na janela, aulas, provas e taxa de aprovação na prova."""
+    states = list(trail["estado"]) if not trail.empty else []
+    themes = [t for s in states for t in s.get("themes", {}).values()]
+    attempts = sum(t.get("attempts", 0) for t in themes)
+    passed = sum(1 for t in themes if t.get("passed"))
+    return {
+        "perfis": len(states),
+        "ativos": int((trail["atualizado_em"] >= pd.Timestamp(since)).sum()) if states else 0,
+        "xp_medio": float(np.mean([s.get("xp", 0) for s in states])) if states else None,
+        "aulas_concluidas": sum(r.get("completions", 0) for s in states for r in s.get("lessons", {}).values()),
+        "provas": attempts,
+        "aprovacoes": passed,
+        "aprovacao_por_prova": passed / attempts if attempts else None,
+        "primeira_tentativa": sum(1 for t in themes if t.get("first_try")),
+    }
+
+
+def trail_by_theme(trail: pd.DataFrame) -> pd.DataFrame:
+    """Por tema: quantos perfis começaram, tentativas de prova, aprovados e melhor nota média dos que tentaram."""
+    rows: dict[str, dict] = {}
+    for state in (trail["estado"] if not trail.empty else []):
+        for theme_id, t in state.get("themes", {}).items():
+            row = rows.setdefault(theme_id, {"tema": theme_id, "perfis": 0, "tentativas": 0, "aprovados": 0, "notas": []})
+            row["perfis"] += 1
+            row["tentativas"] += t.get("attempts", 0)
+            row["aprovados"] += int(bool(t.get("passed")))
+            if t.get("attempts", 0):
+                row["notas"].append(t.get("best_score", 0.0))
+    out = [{**{k: v for k, v in r.items() if k != "notas"},
+            "melhor nota média": float(np.mean(r["notas"])) if r["notas"] else None} for r in rows.values()]
+    return pd.DataFrame(out, columns=["tema", "perfis", "tentativas", "aprovados", "melhor nota média"]).sort_values(
+        "perfis", ascending=False, ignore_index=True)
+
+
+def trail_weak_signs(trail: pd.DataFrame, top: int = 15) -> pd.DataFrame:
+    """Sinais que mais aparecem na fila de revisão (a pessoa errou e ainda não acertou de novo), por nº de perfis."""
+    counts: dict[str, int] = {}
+    for state in (trail["estado"] if not trail.empty else []):
+        for gloss, errors in state.get("weak", {}).items():
+            if errors:
+                counts[gloss] = counts.get(gloss, 0) + 1
+    frame = pd.DataFrame(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:top], columns=["sinal", "perfis"])
+    return frame

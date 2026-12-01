@@ -255,7 +255,7 @@ def painel(alvos: Alvos, out) -> Resultado:
         _get(f"{alvos.painel}/_stcore/health")
     except (urllib.error.URLError, OSError) as error:
         return Resultado("painel", False, f"sem resposta ({type(error).__name__})")
-    out(f"  abra {alvos.painel} (abas Visão geral, Inferências, Totens (MQTT), Modelo e Serviços)")
+    out(f"  abra {alvos.painel} (abas Visão geral, Inferências, Totens (MQTT), Trilha (web), Modelo e Serviços)")
     return Resultado("painel", True, alvos.painel)
 
 
