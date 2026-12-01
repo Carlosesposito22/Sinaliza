@@ -66,10 +66,10 @@ As duas listas técnicas são praticamente a mesma (o professor diz que a de AM 
 
 | Requisito de AM | Situação | Evidência / o que falta |
 | --- | --- | --- |
-| Interface interativa integrada | ✅ | Streamlit, 4 abas, serviço `dashboard` no compose |
+| Interface interativa integrada | ✅ | Streamlit, 6 abas, serviço `dashboard` no compose |
 | Consumo da infraestrutura de aquisição (MQTT e/ou API) | ✅ | Aba **Totens (MQTT)**: lê `mensagens_mqtt` e `totens`; o broker aparece na aba Serviços |
 | Indicadores, métricas, inferências, monitoramento em tempo de execução | ✅ | Abas de indicadores, inferências, modelo e serviços |
-| Métricas da solução de Projetos 6 | 🟡 | Já mostra frases, palavras sem sinal e latência. Pode ganhar métricas da trilha gamificada do web, se ela gravar algo |
+| Métricas da solução de Projetos 6 | ✅ (2026-11-30) | Frases, palavras sem sinal e latência do tradutor, e a aba **Trilha (web)**: perfis, ativos, aulas, provas, aprovação por prova, desempenho por tema e sinais mais errados (`progresso_trilha`) |
 
 ### Aquisição de Dados e MQTT
 
@@ -106,7 +106,7 @@ Verificado em 2026-11-14 com a pilha real (`docker compose up -d --build`, 10 se
 
 | Situação | O que falta |
 | --- | --- |
-| 🟡 | Roteiro `30` e demonstração automática (8 etapas) já com o embarcado e o MQTT. Faltam: a etapa nos slides, os 3 números do slide 5 e o ensaio |
+| ✅ (2026-11-30) | Roteiro `30` e demonstração automática (8 etapas, 8 de 8 na pilha final em 2026-11-30). Deck refeito com o embarcado e o MQTT, os números da conferência (1%, 16% e 8,1%) e a trilha do web. Falta só o ensaio com o grupo |
 
 ### Relatório (template SBC)
 
@@ -130,6 +130,6 @@ Verificado em 2026-11-14 com a pilha real (`docker compose up -d --build`, 10 se
 2. ~~Embarcado simulado + MQTT~~ (feito em 2026-11-14).
 3. ~~EDA: ≥ 5 visualizações e estatísticas descritivas~~ (feito em 2026-11-14).
 4. ~~Justificativas de LOO e Optuna~~ e ~~experimentos separados no MLflow~~ (feitos em 2026-11-14 e 2026-11-15).
-5. ~~README: membros, Google Sites, mapa de pastas, `reports/`~~ (feito em 2026-11-15). Falta só o PDF do relatório em `reports/`.
-6. Pendências antigas que seguem valendo: ~~perfil `completo`~~ (feito em 2026-11-15), ensaio, 3 números do slide 5 (1%, 16% e 8,1%).
+5. ~~README: membros, Google Sites, mapa de pastas, `reports/`~~ (feito em 2026-11-15, com o PDF do relatório em `reports/`).
+6. Pendências antigas: ~~perfil `completo`~~ (feito em 2026-11-15), ~~3 números do slide 5~~ (deck refeito em 2026-11-30), ensaio com o grupo.
 7. Perguntar ao professor: os 10% que faltam nos pesos; se o template no Google Docs exportado em PDF é aceito.

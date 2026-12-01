@@ -50,7 +50,7 @@ texto ─► web ─────────────────────
 | `src/textgloss/` | **ML**: ingestão, preparação, treino, Optuna, validação, inferência do modelo, simulador de uso, consolidação e demonstração (`python -m textgloss.<módulo>`) | Pronto, com testes |
 | `dags/`, `Dockerfile` e `airflow/` | Os quatro DAGs do Airflow (ingestão, preparação, treino, monitoramento), a imagem (Dockerfile da raiz) e os scripts de partida; na primeira subida de uma máquina limpa rodam sozinhos | Pronto |
 | `api/` | Serviço HTTP. Texto → decisão do modelo por palavra → glosas. Grava as inferências | Funcional, com o modelo `sinaliza-t1` (ou a lista fixa, se ele não estiver disponível) |
-| `app/` | Painel de monitoramento (Streamlit): indicadores, inferências, modelo e estado dos serviços | Pronto, com testes |
+| `app/` | Painel de monitoramento (Streamlit): indicadores, inferências, totens (MQTT), uso da trilha do web, modelo e estado dos serviços | Pronto, com testes |
 | `embedded/` | **Sistema embarcado simulado**: totens de atendimento que publicam frases via MQTT (`totem.py`) | Pronto, com testes |
 | `receptor/` | Assina o broker MQTT, grava cada mensagem no Postgres e pede a inferência ao modelo pela API | Pronto, com testes |
 | `mosquitto/` | Configuração do broker MQTT (Eclipse Mosquitto) | Pronto |
@@ -145,8 +145,11 @@ O avatar é o player do **VLibras** (Ícaro, Hosana ou Guga; `web/public/vlibras
 
 ## Próximos passos
 
-1. Preencher o resultado da conferência manual dos 200 rótulos no repositório (`python -m textgloss.ruido`) e medir o ruído dos rótulos.
+Os requisitos das duas cadeiras estão entregues (situação em [`references/23`](references/23-checklist-requisitos-ml.md) e [`references/33`](references/33-cruzamento-requisitos-am.md)). O que fica fora do código:
+
+1. Ensaiar a apresentação com o grupo ([`references/30`](references/30-roteiro-da-demonstracao.md)).
 2. Validar os sinais com alguém que saiba Libras (hoje tudo é proposta não validada).
-3. Colocar o aviso de privacidade na interface do web antes de gravar o texto de usuários reais, e implementar os endpoints `/learn/*` da trilha.
-4. Decidir se o modelo pode descartar palavras do vocabulário curado (`SINALIZA_MODEL_DISCARDS_KNOWN`).
-5. A ordem dos sinais segue a do português; mudá-la exigiria outro modelo.
+3. A equipe confirmar o prazo de 30 dias antes de ligar `SINALIZA_LOG_TEXT` para usuários reais (o aviso de privacidade do web já acompanha a configuração).
+4. A ordem dos sinais segue a do português; mudá-la exigiria outro modelo.
+
+Já feitos: conferência dos 200 rótulos (ruído de 8,1%), trilha `/learn/*` na API real, aviso de privacidade no web e a decisão sobre `SINALIZA_MODEL_DISCARDS_KNOWN` (o vocabulário curado vence; ver [`references/12`](references/12-api.md)).
