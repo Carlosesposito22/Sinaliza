@@ -2,7 +2,7 @@
 // escrito em texto, para ficar legível no tema claro e no escuro. Só front; não é ML.
 
 interface LogoProps {
-  size?: "sm" | "md" | "hero";
+  size?: "sm" | "md";
   tagline?: boolean;
 }
 

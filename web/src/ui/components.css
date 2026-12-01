@@ -293,26 +293,6 @@ button.chip[aria-pressed="true"] {
   color: var(--muted);
   font-weight: 600;
 }
-.logo-hero {
-  flex-direction: column;
-  gap: 14px;
-  text-align: center;
-}
-.logo-hero .logo-mark {
-  width: clamp(112px, 26vw, 168px);
-  height: auto;
-  aspect-ratio: 1;
-  filter: drop-shadow(0 14px 26px color-mix(in srgb, var(--brand) 30%, transparent));
-}
-.logo-hero .logo-name {
-  font-size: clamp(2.8rem, 11vw, 5.2rem);
-  letter-spacing: 0.03em;
-}
-.logo-hero .logo-tagline {
-  margin-top: 6px;
-  font-size: clamp(1rem, 2.6vw, 1.3rem);
-}
-
 /* ---- emblemas das conquistas (Badge.tsx): medalha redonda, troféu em escudo. Cor chapada por nível
    (bronze, prata, ouro), com um anel da mesma cor; sem gradiente nem relevo. ------------------------- */
 .badge {
