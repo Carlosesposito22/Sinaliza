@@ -2,42 +2,40 @@
 
 > **Versão 2 (2026-11-17):** a trilha passou a ser feita de **temas** (escola, família, saúde). Cada tema tem aulas de sinais, uma aula de frases e termina numa **prova**: o avatar sinaliza sem legenda e a pessoa escreve o que entendeu. Nota ≥ 70% libera o próximo tema; abaixo disso, ela refaz as aulas do tema antes de tentar de novo. Mudou: `units` → `themes`, `unit_id` → `theme_id`, `progress.themes`, `needs_redo`, `exam_unlocked`, os exercícios `learn_phrase` e `phrase_to_text` e os endpoints da prova. O conteúdo saiu do código e foi para `data/trilha.json`. Tudo isso é **regra, não ML**.
 >
-> **Só o nosso dicionário:** a trilha, os exercícios, a revisão, o desafio e o dicionário usam **apenas os 210 sinais do vocabulário curado** (`data/vocabulary.json`, classes do V-LIBRASIL). O avatar do VLibras só toca esses sinais. O mock recusa subir se `data/trilha.json` citar uma glosa fora dele, e `POST /learn/check` recusa glosa de fora (`422`).
+> **Só o nosso dicionário:** a trilha, os exercícios, a revisão, o desafio e o dicionário usam **apenas os 210 sinais do vocabulário curado** (`data/vocabulary.json`, classes do V-LIBRASIL). O avatar do VLibras só toca esses sinais. A API recusa subir se `data/trilha.json` citar uma glosa fora dele, e `POST /learn/check` recusa glosa de fora (`422`).
+>
+> **Integração (2026-11-30):** o mock (`mock-api/`) saiu. A trilha `/learn/*` agora está na **API real** (`api/app/learn/`), com o progresso no Postgres, e o tradutor do web mostra a decisão do modelo de ML por palavra. O formato das respostas não mudou (continua a v2).
 >
 > **Acrescentado depois (só acrescenta, ainda v2):** conquistas (3.8), exercício de escrever `sign_to_text` (3.3), `POST /learn/check` (3.9), revisão dos erros e desafio do dia (3.10), dicionário (3.11) e os campos `review_signs`, `challenge_available` e `challenge_done_today` no progresso.
 
-Combinado entre quem faz o **ML/API** e quem faz o **web** (trilha de aprendizado gamificada). **Quem vai fazer o web começa por [`guia-web-trilha.md`](guia-web-trilha.md).** Vale para o **mock** (`mock-api/`) e para a **API real** (`api/`): o web é escrito uma vez e só troca a URL.
+Combinado entre quem faz o **ML/API** e quem faz o **web** (trilha de aprendizado gamificada). **Quem vai fazer o web começa por [`guia-web-trilha.md`](guia-web-trilha.md).** O servidor é a **API real** (`api/`): o tradutor (ML) e a trilha (regra) respondem na mesma porta.
 
 | Fonte de verdade | Onde |
 | --- | --- |
-| Formatos (Pydantic) | [`mock-api/sinaliza_mock/schemas.py`](../mock-api/sinaliza_mock/schemas.py) |
+| Formatos (Pydantic) | tradutor: [`api/app/schemas.py`](../api/app/schemas.py); trilha: [`api/app/learn/schemas.py`](../api/app/learn/schemas.py) |
 | Tipos do front (TypeScript) | [`web/src/contract.ts`](../web/src/contract.ts) |
 | Cliente da trilha | [`web/src/learnApi.ts`](../web/src/learnApi.ts) |
-| Esquema OpenAPI do mock | [`docs/openapi-mock.json`](openapi-mock.json) (e `/docs` com o mock no ar) |
+| Esquema OpenAPI | [`docs/openapi.json`](openapi.json) (e `/docs` com a API no ar) |
 | Este texto | explica o porquê, as regras e os exemplos |
 
-## 1. Como usar o mock agora
+## 1. Como rodar a API para o web
 
-O mock responde na **porta 8000, a mesma da API real**, com o conteúdo da trilha de verdade (lido de `data/trilha.json`) e o tradutor com respostas falsas no formato final.
+Tudo junto, com o modelo de ML e o progresso no Postgres: `docker compose up -d --build` e abra http://localhost:5173 (o nginx do `web` repassa `/api/...` para a API).
 
-```bash
-docker compose --profile mock up --build mock-api
-```
-
-Ou sem Docker, em um terminal na pasta `mock-api/`:
+Só a API, sem Docker, para desenvolver o front com `npm run dev` (em um terminal na pasta `api/`):
 
 ```bash
 py -3.12 -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
-.venv/Scripts/python -m uvicorn sinaliza_mock.server:app --port 8000
+.venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
 ```
 
+- Sem os pacotes de ML (`requirements-ml.txt`) e sem MLflow, o tradutor usa a lista fixa (regra) e avisa em `model_version: "lista-fixa"`; a trilha funciona igual.
+- Sem `SINALIZA_LEARN_DATABASE_URL`, o progresso da trilha fica em memória e some ao reiniciar a API. No compose ele fica na tabela `progresso_trilha` do Postgres.
 - Documentação interativa: http://localhost:8000/docs
-- O front já aponta para `http://localhost:8000` (`VITE_API_URL`). Para trocar pela API real depois, mude só essa variável.
-- **A API real (`api`) usa a mesma porta:** suba uma ou outra, nunca as duas.
-- O mock aceita qualquer origem (CORS); a API real aceita só `http://localhost:5173`.
-- Cabeçalhos só do mock: `X-Mock-Today: AAAA-MM-DD` simula outra data (testa sequência de dias); `DELETE /learn/progress` zera o progresso.
-- Testes do mock: `cd mock-api && .venv/Scripts/python -m pytest`.
+- O front aponta para `http://localhost:8000` (`VITE_API_URL`). A API aceita só `http://localhost:5173` e `http://127.0.0.1:5173` (CORS).
+- Para testar datas: com `SINALIZA_LEARN_FAKE_TODAY=true`, o cabeçalho `X-Fake-Today: AAAA-MM-DD` simula outro dia (sequência de dias, desafio do dia). Fica desligado por padrão.
+- Testes: `cd api && .venv/Scripts/python -m pytest` (os da trilha ficam em `api/tests/learn/`).
 
 ## 2. Convenções gerais
 
@@ -51,7 +49,7 @@ py -3.12 -m venv .venv
 
 | Método e caminho | Quem implementa a versão real | O que faz |
 | --- | --- | --- |
-| `GET /health` | API | `{"status":"ok","contract_version":"2","mock":false}` (a API real acrescenta `"model"`: `"sinaliza-t1/1"` ou `"lista-fixa"`) |
+| `GET /health` | API | `{"status":"ok","contract_version":"2","mock":false,"model":"sinaliza-t1/1"}` (`model` pode ser `"lista-fixa"` quando o modelo não está disponível) |
 | `POST /translate` | **ML** | texto → glosas, com a decisão do modelo por palavra |
 | `GET /vocabulary` | API (existe) | os 210 sinais |
 | `GET /categories` | API (existe) | frases de exemplo por categoria |
@@ -67,7 +65,7 @@ py -3.12 -m venv .venv
 | `GET /learn/challenge` | **web** | desafio do dia: sinais sorteados entre os já vistos |
 | `POST /learn/practice/{id}/complete` | **web** | conclui uma sessão de revisão ou desafio |
 | `GET /learn/dictionary` | **web** | os 210 sinais, com os já vistos marcados |
-| `DELETE /learn/progress` | só mock | zera o progresso |
+| `DELETE /learn/progress` | **web** | zera o progresso do perfil anônimo |
 
 ### 3.1 `POST /translate` (ML)
 
@@ -82,17 +80,18 @@ Pedido: `{"text": "A mãe vai à escola"}` (até 500 caracteres; vazio dá `422`
     {"word": "mãe", "gloss": "MÃE", "kind": "exact", "score": 1.0, "decision": "MANTER", "probability": 0.97},
     {"word": "vai", "gloss": null, "kind": "ignored", "score": 0.0, "decision": "MANTER", "probability": 0.62}
   ],
-  "generator": "mock",
-  "pose": null,
-  "model_version": "mock",
-  "latency_ms": 1
+  "generator": "playback",
+  "pose": {"fps": 25, "layout": {}, "frames": []},
+  "model_version": "sinaliza-t1/1",
+  "latency_ms": 38
 }
 ```
 
 - **Campos que já existem hoje:** `text`, `glosses`, `matches[].word|gloss|kind|score`, `generator`, `pose`.
-- **Campos novos (este contrato):** `matches[].decision` (`MANTER` ou `DESCARTAR`, decidido pelo modelo de ML), `matches[].probability` (probabilidade de `MANTER`, 0 a 1), `model_version` (`"sinaliza-t1/1"` na API real com o modelo; `"lista-fixa"` se cair no plano B; `"mock"`), `latency_ms`.
+- **Campos novos (este contrato):** `matches[].decision` (`MANTER` ou `DESCARTAR`, decidido pelo modelo de ML), `matches[].probability` (probabilidade de `MANTER`, 0 a 1), `model_version` (`"sinaliza-t1/1"` com o modelo; `"lista-fixa"` se cair no plano B, sem ML), `latency_ms`.
 - **`decision` × `kind`:** `decision` é o que o modelo decidiu; `kind` é o que aconteceu depois. Uma palavra pode ser `MANTER` e ainda assim `ignored` por não ter sinal no vocabulário. O front deve mostrar essa diferença (ex.: "o modelo manteve, mas ainda não temos esse sinal").
-- `pose` é legado (`null` no mock): **o web não deve depender dele**.
+- `pose` é legado (movimento antigo do V-LIBRASIL ou o aceno do stub): **o web não deve depender dele**.
+- **No web:** o tradutor mostra cada palavra com a decisão e a probabilidade (no `title`) e uma tabela "Palavras escolhidas pelo modelo de ML" com a versão do modelo e a latência; com `lista-fixa`, avisa que a escolha foi por regra, sem ML.
 - Chamar o resultado de **"sequência de sinais"**, não de "tradução de Libras".
 
 ### 3.2 `GET /learn/path`
@@ -118,7 +117,7 @@ Pedido: `{"text": "A mãe vai à escola"}` (até 500 caracteres; vazio dá `422`
 ```
 
 - A ordem de `themes` e de `lessons` é a ordem da trilha. Hoje são 3 temas (Escola, Família, Saúde), com 3 ou 4 aulas cada.
-- O conteúdo vem de **`data/trilha.json`**, escrito à mão pela equipe: cada sinal tem `word` (palavra de referência) e `accept` (flexões do português aceitas além das formas que o vocabulário já traz). **Toda glosa tem de estar nos 210 sinais de `data/vocabulary.json`**; o mock não sobe se não estiver. Para criar um tema, edite esse arquivo e rode os testes do mock (conferem o vocabulário e que as frases só usam sinais já ensinados).
+- O conteúdo vem de **`data/trilha.json`**, escrito à mão pela equipe: cada sinal tem `word` (palavra de referência) e `accept` (flexões do português aceitas além das formas que o vocabulário já traz). **Toda glosa tem de estar nos 210 sinais de `data/vocabulary.json`**; a API não sobe se não estiver. Para criar um tema, edite esse arquivo e rode os testes da API (`api/tests/learn/`) (conferem o vocabulário e que as frases só usam sinais já ensinados).
 - **Mostre o `disclaimer` na interface.** Ninguém do grupo fala Libras; não afirmar o contrário.
 - `status` de tema e aula **não vem aqui**, vem de `/learn/progress`.
 
@@ -226,7 +225,7 @@ Pedido: `{"answers": [{"question_id": "escola-q13", "text": "professor pode ir c
 
 (Exemplo com uma questão só; a nota da prova é a média de todas.)
 
-**Correção (regra, não ML; código em `mock-api/sinaliza_mock/grading.py`):**
+**Correção (regra, não ML; código em `api/app/learn/grading.py`):**
 
 1. A resposta é normalizada: minúsculas, sem acento, sem pontuação.
 2. Cada glosa da questão procura na resposta uma das formas de `accept` (ex.: `IR` aceita "vou", "vai"; `QUER` aceita "quero"). Cada palavra vale para um sinal só. **A ordem não importa**: não afirmamos nada sobre a ordem dos sinais em Libras.
@@ -254,7 +253,7 @@ A coleção de conquistas (medalhas e troféus), ganhas ou não. Acrescentado em
 - `kind`: `medal` ou `trophy`; `tier`: `bronze`, `silver` ou `gold`; `category`: `temas`, `provas`, `aulas` ou `habito`. `icon` é um nome curto; o front desenha um padrão se não conhecer.
 - `current`/`target` servem para a barra de progresso das conquistas de contagem ("2/5").
 - `LessonResult` e `ExamResult` ganharam `new_achievements` (mesmo formato): as conquistas ganhas **naquela** aula ou prova, para o front comemorar na hora.
-- O catálogo e as regras ficam em `mock-api/sinaliza_mock/achievements.py`: 6 de provas (primeira prova, aprovado, nota máxima, de primeira, volta por cima, 5 provas), 4 de aulas, 3 de hábito (3 e 7 dias seguidos, nível 3), 1 troféu por tema e "Trilha completa". Conquista ganha nunca é perdida; a data é a da primeira vez.
+- O catálogo e as regras ficam em `api/app/learn/achievements.py`: 6 de provas (primeira prova, aprovado, nota máxima, de primeira, volta por cima, 5 provas), 4 de aulas, 3 de hábito (3 e 7 dias seguidos, nível 3), 1 troféu por tema e "Trilha completa". Conquista ganha nunca é perdida; a data é a da primeira vez.
 
 ### 3.9 `POST /learn/check`
 
@@ -302,13 +301,13 @@ Os 210 sinais do vocabulário, os já vistos primeiro: `{"total": 210, "seen_cou
 | Revisão | passar (≥ 60%) dá 10 XP |
 | Desafio do dia | passar (≥ 60%) dá 15 XP na primeira vez do dia; refazer no mesmo dia é só treino |
 
-O web pode propor mudanças (ex.: vidas, outra nota mínima). Mudou? Ajusta `store.py`/`content.py` do mock, esta tabela e `contract.ts` no mesmo pull request.
+O web pode propor mudanças (ex.: vidas, outra nota mínima). Mudou? Ajusta `api/app/learn/store.py`/`content.py`, esta tabela e `contract.ts` no mesmo pull request.
 
-## 5. O que muda quando a API real entrar
+## 5. Integração com a API real (feita em 2026-11-30)
 
-1. **`/translate` (ML):** passa a devolver `decision`, `probability`, `model_version`, `latency_ms` com o modelo `sinaliza-t1`. Hoje a API real **ainda não tem esses campos nem `/learn/*`**; até lá o front desenvolvido contra o mock mostra `model_version: "mock"`.
-2. **`/learn/*`:** a API real precisa implementar os 12 endpoints de `/learn` (sem o `DELETE`). Proposta: um módulo próprio `api/app/learn/` (conteúdo lido de `data/trilha.json`, correção igual a `grading.py`, conquistas iguais a `achievements.py`, progresso em Postgres) incluído em `api/app/main.py`, para quem faz web e quem faz ML não editarem os mesmos arquivos. Até lá, o mock é o servidor da trilha.
-3. **Troca:** `VITE_API_URL` aponta para a API real; nenhuma mudança de código no front se o contrato for respeitado. Rodar os mesmos testes de contrato (`mock-api/tests`) contra a API real é um bom critério de pronto.
+1. **`/translate` (ML):** a API real devolve `decision`, `probability`, `model_version` e `latency_ms` com o modelo `sinaliza-t1`. O tradutor do web usa os tipos de `contract.ts` e mostra a decisão do modelo.
+2. **`/learn/*`:** os 13 endpoints saíram do mock para o módulo `api/app/learn/` (conteúdo de `data/trilha.json`, `grading.py`, `achievements.py`, `store.py`), incluído em `api/app/main.py`. O progresso de cada perfil anônimo fica na tabela `progresso_trilha` do Postgres (`SINALIZA_LEARN_DATABASE_URL`), inclusive as sessões de treino abertas.
+3. **Troca:** no compose o `web` fala só com a `api` (o serviço `trilha` e o perfil `mock` saíram). Os testes de contrato do mock rodam agora contra a API real, em `api/tests/learn/`, e o cabeçalho `X-Mock-Today` virou `X-Fake-Today` (desligado fora dos testes).
 
 ## 6. Quem é dono de quê
 
@@ -316,9 +315,9 @@ O web pode propor mudanças (ex.: vidas, outra nota mínima). Mudou? Ajusta `sto
 | --- | --- |
 | `/translate`, modelo, `matches`, `model_version` | ML (Carlos) |
 | `/learn/*`, conteúdo da trilha, regras de gamificação, front | Web (as duas pessoas do web) |
-| Este contrato, `schemas.py`, `contract.ts`, `openapi-mock.json` | os dois lados; mudança só com aviso e no mesmo PR |
+| Este contrato, `schemas.py`, `contract.ts`, `openapi.json` | os dois lados; mudança só com aviso e no mesmo PR |
 
-Regenerar o OpenAPI depois de mudar `schemas.py`: `cd mock-api && .venv/Scripts/python -m sinaliza_mock.export_openapi` (o teste `test_openapi_exportado_esta_em_dia` falha se esquecer).
+Regenerar o OpenAPI depois de mudar um `schemas.py`: `cd api && .venv/Scripts/python -m app.export_openapi` (o teste `test_openapi_exportado_esta_em_dia` falha se esquecer).
 
 ## 7. Perguntas em aberto
 

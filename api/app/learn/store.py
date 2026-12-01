@@ -1,7 +1,8 @@
-"""Progresso e gamificação em memória (some ao reiniciar o mock). Regras da v2 do contrato (regra, não ML).
+"""Progresso e gamificação da trilha. Regras da v2 do contrato (regra, não ML); mudá-las exige atualizar
+docs/contrato-api-web.md.
 
-Quando a API real assumir `/learn/*`, estas regras valem como especificação; mudá-las exige
-atualizar docs/contrato-api-web.md.
+O estado de cada pessoa (perfil anônimo, `X-Learner-Id`) é lido do repositório no começo de cada operação e
+gravado no fim (ver `repository.py`): no Postgres no compose, em memória nos testes e sem banco configurado.
 
 Temas e prova:
 - Só o primeiro tema começa aberto; o próximo abre quando a prova do anterior é aprovada.
@@ -20,12 +21,15 @@ Treino fora da trilha (só com sinais do vocabulário curado):
 """
 
 import random
-from dataclasses import dataclass, field
+import threading
+import uuid
+from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
 
 from .achievements import Achievement, Stats, catalog
 from .content import PASS_SCORE, XP_PER_EXAM, Content
 from .grading import exam_score, grade_answer
+from .repository import MemoryRepository, Repository
 from .schemas import (
     AchievementInfo,
     AchievementsResponse,
@@ -53,6 +57,7 @@ XP_REVIEW = 10
 XP_CHALLENGE = 15
 REVIEW_MAX_SIGNS = 5
 CHALLENGE_SIGNS = 5
+MAX_OPEN_SESSIONS = 5  # sessões de treino abertas e não concluídas guardadas por pessoa
 
 
 @dataclass
@@ -75,6 +80,16 @@ class LessonState:
 
 
 @dataclass
+class Session:
+    """Uma sessão de treino em andamento (revisão ou desafio). Some ao ser concluída."""
+
+    id: str
+    kind: str
+    glosses: list[str]
+    targets: dict[str, list[str]]  # exercício → sinais cobrados nele
+
+
+@dataclass
 class State:
     xp: int = 0
     streak: int = 0
@@ -88,17 +103,39 @@ class State:
     reviews_done: int = 0
     challenges_done: int = 0
     challenge_dates: set[date] = field(default_factory=set)
+    sessions: dict[str, Session] = field(default_factory=dict)  # treinos abertos, do mais antigo ao mais novo
 
 
-@dataclass
-class Session:
-    """Uma sessão de treino em andamento (revisão ou desafio). Some ao ser concluída."""
+def _day(value: str | None) -> date | None:
+    return date.fromisoformat(value) if value else None
 
-    id: str
-    learner_id: str
-    kind: str
-    glosses: list[str]
-    exercise_ids: set[str]
+
+def dump_state(state: State) -> dict:
+    """Estado → JSON (datas em ISO, conjuntos em listas ordenadas)."""
+    data = asdict(state)
+    data["last_date"] = state.last_date.isoformat() if state.last_date else None
+    data["xp_by_date"] = {d.isoformat(): xp for d, xp in state.xp_by_date.items()}
+    data["achievements"] = {aid: d.isoformat() for aid, d in state.achievements.items()}
+    data["challenge_dates"] = sorted(d.isoformat() for d in state.challenge_dates)
+    return data
+
+
+def load_state(data: dict) -> State:
+    return State(
+        xp=data.get("xp", 0),
+        streak=data.get("streak", 0),
+        best_streak=data.get("best_streak", 0),
+        last_date=_day(data.get("last_date")),
+        xp_by_date={date.fromisoformat(d): xp for d, xp in data.get("xp_by_date", {}).items()},
+        lessons={lid: LessonState(**r) for lid, r in data.get("lessons", {}).items()},
+        themes={tid: ThemeState(**t) for tid, t in data.get("themes", {}).items()},
+        achievements={aid: date.fromisoformat(d) for aid, d in data.get("achievements", {}).items()},
+        weak=dict(data.get("weak", {})),
+        reviews_done=data.get("reviews_done", 0),
+        challenges_done=data.get("challenges_done", 0),
+        challenge_dates={date.fromisoformat(d) for d in data.get("challenge_dates", [])},
+        sessions={sid: Session(**x) for sid, x in data.get("sessions", {}).items()},
+    )
 
 
 def stars_for(accuracy: float) -> int:
@@ -112,23 +149,30 @@ def stars_for(accuracy: float) -> int:
 
 
 class Store:
-    def __init__(self, content: Content):
+    def __init__(self, content: Content, repository: Repository | None = None):
         self.content = content
-        self.learners: dict[str, State] = {}
+        self.repository: Repository = repository or MemoryRepository()
         self.catalog: list[Achievement] = catalog([(t.id, t.title) for t in content.themes])
-        self.sessions: dict[str, Session] = {}
-        self._next_session = 0
+        # Uma operação por vez: cada escrita lê, muda e grava o estado inteiro da pessoa.
+        self._lock = threading.RLock()
 
     def reset(self, learner_id: str) -> None:
-        self.learners.pop(learner_id, None)
+        with self._lock:
+            self.repository.delete(learner_id)
 
     def _state(self, learner_id: str) -> State:
-        return self.learners.setdefault(learner_id, State())
+        data = self.repository.load(learner_id)
+        return load_state(data) if data is not None else State()
+
+    def _save(self, learner_id: str, state: State) -> None:
+        self.repository.save(learner_id, dump_state(state))
 
     # ------------------------------------------------------------ leitura
 
     def progress(self, learner_id: str, today: date) -> Progress:
-        state = self._state(learner_id)
+        return self._progress(learner_id, self._state(learner_id), today)
+
+    def _progress(self, learner_id: str, state: State, today: date) -> Progress:
         themes: dict[str, ThemeProgress] = {}
         lessons: dict[str, LessonProgress] = {}
         previous_passed = True
@@ -250,7 +294,7 @@ class Store:
 
     def achievements(self, learner_id: str, today: date) -> AchievementsResponse:
         state = self._state(learner_id)
-        stats = self._stats(state, self.progress(learner_id, today))
+        stats = self._stats(state, self._progress(learner_id, state, today))
         items = [self._info(item, state, stats) for item in self.catalog]
         return AchievementsResponse(
             unlocked_count=sum(i.unlocked for i in items), total=len(items), achievements=items
@@ -269,10 +313,16 @@ class Store:
         state.last_date = today
 
     def complete(self, learner_id: str, lesson_id: str, request: CompleteRequest, today: date) -> LessonResult:
+        with self._lock:
+            state = self._state(learner_id)
+            result = self._complete(learner_id, state, lesson_id, request, today)
+            self._save(learner_id, state)
+            return result
+
+    def _complete(self, learner_id: str, state: State, lesson_id: str, request: CompleteRequest, today: date) -> LessonResult:
         lesson = self.content.lessons[lesson_id]
         theme_id = self.content.lesson_theme[lesson_id]
-        before = self.progress(learner_id, today)
-        state = self._state(learner_id)
+        before = self._progress(learner_id, state, today)
 
         accuracy = request.correct / request.total
         passed = accuracy >= PASS_ACCURACY
@@ -292,7 +342,7 @@ class Store:
             record.round = state.themes.get(theme_id, ThemeState()).round
             self._gain(state, xp_gained, today)
 
-        after = self.progress(learner_id, today)
+        after = self._progress(learner_id, state, today)
         new_achievements = self._award(state, after, today)
         unlocked = [
             lid for lid, item in after.lessons.items()
@@ -313,8 +363,14 @@ class Store:
         )
 
     def submit_exam(self, learner_id: str, theme_id: str, request: ExamSubmit, today: date) -> ExamResult:
-        before = self.progress(learner_id, today)
-        state = self._state(learner_id)
+        with self._lock:
+            state = self._state(learner_id)
+            result = self._submit_exam(learner_id, state, theme_id, request, today)
+            self._save(learner_id, state)
+            return result
+
+    def _submit_exam(self, learner_id: str, state: State, theme_id: str, request: ExamSubmit, today: date) -> ExamResult:
+        before = self._progress(learner_id, state, today)
         theme = state.themes.setdefault(theme_id, ThemeState())
         answers = {a.question_id: a.text for a in request.answers}
 
@@ -354,7 +410,7 @@ class Store:
             theme.round += 1
             must_redo = list(self.content.theme_lessons[theme_id])
 
-        after = self.progress(learner_id, today)
+        after = self._progress(learner_id, state, today)
         new_achievements = self._award(state, after, today)
         unlocked = [
             tid for tid, item in after.themes.items()
@@ -388,44 +444,63 @@ class Store:
                 seen += [g for g in self.content.lesson_glosses[lesson_id] if g not in seen]
         return seen
 
-    def _session(self, learner_id: str, kind: str, title: str, xp: int, glosses: list[str], per_sign: int, seed: str,
+    def _session(self, state: State, kind: str, title: str, xp: int, glosses: list[str], per_sign: int, seed: str,
                  completed_today: bool = False) -> Practice:
-        self._next_session += 1
-        session_id = f"{kind}-{self._next_session}"
+        session_id = f"{kind}-{uuid.uuid4().hex[:12]}"
         exercises = self.content.practice_exercises(session_id, glosses, seed, per_sign)
-        self.sessions[session_id] = Session(session_id, learner_id, kind, glosses, {e.id for e in exercises})
+        # Os alvos ficam na sessão gravada (e saem do conteúdo, que é o mesmo para todo mundo).
+        targets = {e.id: self.content.exercise_targets.pop(e.id, []) for e in exercises}
+        state.sessions[session_id] = Session(session_id, kind, glosses, targets)
+        for old in list(state.sessions)[:-MAX_OPEN_SESSIONS]:
+            state.sessions.pop(old)
         return Practice(id=session_id, kind=kind, title=title, xp_reward=xp, glosses=glosses, exercises=exercises,
                         completed_today=completed_today)
 
     def review(self, learner_id: str) -> Practice | None:
-        state = self._state(learner_id)
-        if not state.weak:
-            return None
-        glosses = sorted(state.weak, key=lambda g: (-state.weak[g], g))[:REVIEW_MAX_SIGNS]
-        return self._session(learner_id, "review", "Revisão dos erros", XP_REVIEW, glosses, 2,
-                             f"{learner_id}:review:{state.reviews_done}")
+        with self._lock:
+            state = self._state(learner_id)
+            if not state.weak:
+                return None
+            glosses = sorted(state.weak, key=lambda g: (-state.weak[g], g))[:REVIEW_MAX_SIGNS]
+            practice = self._session(state, "review", "Revisão dos erros", XP_REVIEW, glosses, 2,
+                                     f"{learner_id}:review:{state.reviews_done}")
+            self._save(learner_id, state)
+            return practice
 
     def challenge(self, learner_id: str, today: date) -> Practice | None:
-        state = self._state(learner_id)
-        seen = self._seen_glosses(state)
-        if not seen:
-            return None
-        rng = random.Random(f"{learner_id}:{today.isoformat()}")
-        glosses = rng.sample(seen, min(CHALLENGE_SIGNS, len(seen)))
-        return self._session(learner_id, "challenge", "Desafio do dia", XP_CHALLENGE, glosses, 1,
-                             f"{learner_id}:{today.isoformat()}", completed_today=today in state.challenge_dates)
+        with self._lock:
+            state = self._state(learner_id)
+            seen = self._seen_glosses(state)
+            if not seen:
+                return None
+            rng = random.Random(f"{learner_id}:{today.isoformat()}")
+            glosses = rng.sample(seen, min(CHALLENGE_SIGNS, len(seen)))
+            practice = self._session(state, "challenge", "Desafio do dia", XP_CHALLENGE, glosses, 1,
+                                     f"{learner_id}:{today.isoformat()}", completed_today=today in state.challenge_dates)
+            self._save(learner_id, state)
+            return practice
+
+    def has_session(self, learner_id: str, session_id: str) -> bool:
+        return session_id in self._state(learner_id).sessions
 
     def complete_practice(self, learner_id: str, session_id: str, request: CompleteRequest, today: date) -> PracticeResult:
-        session = self.sessions.pop(session_id)
-        before = self.progress(learner_id, today)
-        state = self._state(learner_id)
+        """`KeyError` se a sessão não é desta pessoa ou já foi concluída."""
+        with self._lock:
+            state = self._state(learner_id)
+            result = self._complete_practice(learner_id, state, session_id, request, today)
+            self._save(learner_id, state)
+            return result
+
+    def _complete_practice(self, learner_id: str, state: State, session_id: str, request: CompleteRequest,
+                           today: date) -> PracticeResult:
+        session = state.sessions.pop(session_id)
+        before = self._progress(learner_id, state, today)
         accuracy = request.correct / request.total
         passed = accuracy >= PRACTICE_PASS
 
         missed: set[str] = set()
         for ex_id in request.mistakes:
-            if ex_id in session.exercise_ids:
-                missed |= set(self.content.exercise_targets.get(ex_id, []))
+            missed |= set(session.targets.get(ex_id, []))
         cleared = [g for g in session.glosses if g not in missed and g in state.weak]
         for gloss in cleared:
             state.weak.pop(gloss)
@@ -443,7 +518,7 @@ class Store:
         if xp_gained:
             self._gain(state, xp_gained, today)
 
-        after = self.progress(learner_id, today)
+        after = self._progress(learner_id, state, today)
         return PracticeResult(
             passed=passed,
             accuracy=round(accuracy, 4),

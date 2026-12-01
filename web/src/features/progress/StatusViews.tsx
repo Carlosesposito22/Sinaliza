@@ -11,7 +11,7 @@ export function ErrorView({ message, onRetry }: { message: string; onRetry: () =
   return (
     <div className="status" role="alert">
       <p className="error">{message}</p>
-      <p className="muted">Confira se a API (ou o mock) está rodando na porta 8000.</p>
+      <p className="muted">Confira se a API está rodando na porta 8000.</p>
       <button type="button" onClick={onRetry}>
         Tentar de novo
       </button>

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "status": "conteúdo da trilha escrito pela equipe (regra, não ML). Usa SÓ os 210 sinais do nosso vocabulário curado (data/vocabulary.json, classes do V-LIBRASIL); os testes do mock recusam qualquer glosa fora dele. As formas aceitas do vocabulário entram sozinhas; `accept` aqui só acrescenta flexões do português. Rótulos, flexões e frases NÃO foram validados por falante de Libras. As frases são sequências de sinais na ordem do português, sem a gramática da Libras.",
+  "status": "conteúdo da trilha escrito pela equipe (regra, não ML). Usa SÓ os 210 sinais do nosso vocabulário curado (data/vocabulary.json, classes do V-LIBRASIL); a API recusa subir com qualquer glosa fora dele. As formas aceitas do vocabulário entram sozinhas; `accept` aqui só acrescenta flexões do português. Rótulos, flexões e frases NÃO foram validados por falante de Libras. As frases são sequências de sinais na ordem do português, sem a gramática da Libras.",
   "signs": {
     "ESCOLA": { "word": "escola", "accept": ["escolas"] },
     "CRIANÇA": { "word": "criança", "accept": [] },

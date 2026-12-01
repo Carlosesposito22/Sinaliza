@@ -1,8 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from sinaliza_mock.achievements import Stats, catalog
-from sinaliza_mock.server import app, content, store
+from app.learn.achievements import Stats, catalog
+from app.learn.router import content, store
+from app.main import app
 
 client = TestClient(app)
 HEADERS = {"X-Learner-Id": "conquistas-1"}
@@ -10,13 +11,13 @@ HEADERS = {"X-Learner-Id": "conquistas-1"}
 
 @pytest.fixture(autouse=True)
 def clean():
-    store.learners.clear()
+    store.repository.clear()
     yield
-    store.learners.clear()
+    store.repository.clear()
 
 
 def complete(lesson_id, correct=10, total=10, day=None):
-    headers = {**HEADERS, **({"X-Mock-Today": day} if day else {})}
+    headers = {**HEADERS, **({"X-Fake-Today": day} if day else {})}
     return client.post(f"/learn/lessons/{lesson_id}/complete", headers=headers, json={"correct": correct, "total": total}).json()
 
 
@@ -90,7 +91,7 @@ def test_sequencia_de_tres_dias():
     assert "sequencia-3" not in ids(complete(lessons[0], day="2026-11-01"))
     complete(lessons[1], day="2026-11-02")
     assert "sequencia-3" in ids(complete(lessons[2], day="2026-11-03"))
-    body = client.get("/learn/achievements", headers={**HEADERS, "X-Mock-Today": "2026-11-03"}).json()
+    body = client.get("/learn/achievements", headers={**HEADERS, "X-Fake-Today": "2026-11-03"}).json()
     seq = next(a for a in body["achievements"] if a["id"] == "sequencia-3")
     assert seq["unlocked_at"] == "2026-11-03"
 

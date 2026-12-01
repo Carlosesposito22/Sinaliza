@@ -2,7 +2,7 @@
 
 A trilha é feita de temas. Cada tema tem aulas de sinais (4 sinais cada), aulas de frases e uma prova.
 Regra do projeto: nenhum sinal é inventado e **só usamos o nosso dicionário**: os 210 sinais curados de
-data/vocabulary.json (classes do V-LIBRASIL). Glosa da trilha fora dele faz o mock recusar subir.
+data/vocabulary.json (classes do V-LIBRASIL). Glosa da trilha fora dele faz a API recusar subir.
 As formas do vocabulário (`pt`) entram sozinhas nas respostas aceitas; `accept` da trilha só acrescenta
 flexões do português. Os rótulos não foram validados por falante de Libras (ver `DISCLAIMER`).
 O conteúdo das aulas é determinístico: a mesma trilha sai a cada subida.
@@ -33,7 +33,7 @@ from .schemas import (
     WordToSign,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 VOCABULARY = Path(os.environ.get("SINALIZA_VOCABULARY", ROOT / "data" / "vocabulary.json"))
 TRILHA = Path(os.environ.get("SINALIZA_TRILHA", ROOT / "data" / "trilha.json"))
 

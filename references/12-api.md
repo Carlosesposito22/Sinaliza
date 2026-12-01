@@ -19,8 +19,10 @@ FastAPI 0.115+, pydantic v2, Python 3.12 (no Docker). Título "Sinaliza API", ve
 | `motion_generator.py` | `MotionPlayback`: toca gravações reais por sinal, com transições; `transition()` |
 | `pose_format.py` | `POSE_COUNT=33`, `HAND_COUNT=21`, `NUM_KEYPOINTS=75`, `LOWER_BODY_START=23`, `LAYOUT` |
 | `schemas.py` | `PoseSequence`, `TranslateRequest`, `WordMatch`, `TranslateResponse`, `VocabularyResponse`, `CategoriesResponse` |
+| `learn/` | **Regra, não ML.** Trilha de aprendizado (`/learn/*`, contrato v2), trazida do antigo `mock-api/` em 2026-11-30: `router.py` (endpoints), `content.py` (lê `data/trilha.json`), `grading.py` (correção), `achievements.py` (conquistas), `store.py` (progresso e gamificação), `repository.py` (progresso no Postgres, tabela `progresso_trilha`, com `SINALIZA_LEARN_DATABASE_URL`; sem ela, em memória), `schemas.py` |
+| `export_openapi.py` | Grava `docs/openapi.json` (`python -m app.export_openapi`) |
 
-Testes em `api/tests/` (`test_api.py`, `test_api_model.py`, `test_text_to_gloss.py`, `test_text_to_gloss_model.py`, `test_model_provider.py`, `test_inference_log.py`, `test_phrases.py`, `test_motion_generator.py`): **63, passam** (2026-11-05; usam um classificador falso, não precisam do MLflow nem do spaCy; `pytest.ini` põe a raiz do repositório no path para achar `textgloss`). Requisitos: `requirements.txt` (inclui `numpy` e `simplemma`); `requirements-ml.txt` (modelo T1 e gravação: scikit-learn, skops, mlflow-skinny, spaCy, pandas, SQLAlchemy, psycopg; é o que o Docker instala); opcional `requirements-semantic.txt` (`sentence-transformers`).
+Testes da trilha em `api/tests/learn/` (os do antigo mock mais `test_repository.py`; 58 passam em 2026-11-30). Testes em `api/tests/` (`test_api.py`, `test_api_model.py`, `test_text_to_gloss.py`, `test_text_to_gloss_model.py`, `test_model_provider.py`, `test_inference_log.py`, `test_phrases.py`, `test_motion_generator.py`): **63, passam** (2026-11-05; usam um classificador falso, não precisam do MLflow nem do spaCy; `pytest.ini` põe a raiz do repositório no path para achar `textgloss`). Requisitos: `requirements.txt` (inclui `numpy` e `simplemma`); `requirements-ml.txt` (modelo T1 e gravação: scikit-learn, skops, mlflow-skinny, spaCy, pandas, SQLAlchemy, psycopg; é o que o Docker instala); opcional `requirements-semantic.txt` (`sentence-transformers`).
 
 ## Vocabulário
 
@@ -54,7 +56,7 @@ Isto **não é tradução para Libras**: é a sequência de sinais isolados na o
 
 ## Endpoints
 
-### `GET /health` → `{"status": "ok", "contract_version": "1", "mock": false, "model": "sinaliza-t1/1"}`
+### `GET /health` → `{"status": "ok", "contract_version": "2", "mock": false, "model": "sinaliza-t1/1"}`
 
 `model` é quem decide as palavras agora: `"sinaliza-t1/<versão>"`, `"lista-fixa (carregando o modelo)"`, `"lista-fixa (modelo indisponível)"` (a tentativa terminou sem modelo, ex.: nada registrado no MLflow) ou `"lista-fixa"` (modelo desligado). O `/health` responde logo; o modelo (864 MB) leva de 10 a 20 s para chegar.
 
@@ -81,7 +83,7 @@ Request: `{"text": "..."}` (até 500 caracteres; `strip()` e não pode ficar vaz
   "latency_ms": 180
 }
 ```
-(`frames` abreviado; probabilidades ilustrativas.) Em `ignored`, o `score` é a melhor similaridade encontrada, abaixo do limiar. Campos novos (contrato v1, `docs/contrato-api-web.md`): `matches[].decision` (o que o **modelo** decidiu) e `probability` (de MANTER), `model_version` e `latency_ms`. `decision` e `kind` são coisas diferentes: uma palavra pode ser MANTER e ainda assim `ignored` por não ter sinal. **Sem modelo** (`model_version: "lista-fixa"`), `probability` é só 0 ou 1 (regra da lista, não ML).
+(`frames` abreviado; probabilidades ilustrativas.) Em `ignored`, o `score` é a melhor similaridade encontrada, abaixo do limiar. Campos do contrato (`docs/contrato-api-web.md`): `matches[].decision` (o que o **modelo** decidiu) e `probability` (de MANTER), `model_version` e `latency_ms`. `decision` e `kind` são coisas diferentes: uma palavra pode ser MANTER e ainda assim `ignored` por não ter sinal. **Sem modelo** (`model_version: "lista-fixa"`), `probability` é só 0 ou 1 (regra da lista, não ML).
 
 **Gravação:** depois de responder, a API grava a frase em `inferencias` (se `SINALIZA_LOG_DATABASE_URL` estiver definida): contagens, probabilidade média, decisões, latência, versão do modelo, origem (cabeçalho opcional `X-Origem`, só `[a-z0-9_-]` até 32 caracteres; o simulador envia `simulador`). **Texto e palavras só são gravados** para `X-Origem: simulador` (frases públicas) ou com `SINALIZA_LOG_TEXT=true`. Erro de gravação só vai para o log.
 
@@ -90,6 +92,9 @@ Request: `{"text": "..."}` (até 500 caracteres; `strip()` e não pode ficar vaz
 
 ### `GET /categories`
 `{"categories": [{"id", "label", "phrases": [{"text", "glosses", "ignored"}]}]}` — lê `data/phrases.json`. Ordem: escola, saúde, serviços, trabalho, família, geral.
+
+### `/learn/*` (trilha de aprendizado; regra, não ML)
+Os 13 endpoints da seção 3 de [`docs/contrato-api-web.md`](../docs/contrato-api-web.md), com o cabeçalho `X-Learner-Id` (perfil anônimo). O cabeçalho `X-Fake-Today` só vale com `SINALIZA_LEARN_FAKE_TODAY=true` (testes).
 
 CORS só para `http://localhost:5173` e `http://127.0.0.1:5173`. No Docker, o nginx do front repassa `/api/`.
 

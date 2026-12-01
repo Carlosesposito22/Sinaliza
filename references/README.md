@@ -52,7 +52,7 @@ Esta pasta existe para que uma sessão nova do Claude (ou uma pessoa nova na equ
 | [`32-template-sbc.md`](32-template-sbc.md) | **Template SBC do relatório de AM**: regras de formatação, primeira página e esqueleto sugerido |
 | [`33-cruzamento-requisitos-am.md`](33-cruzamento-requisitos-am.md) | **Cruzamento AM × Projetos 6 × estado atual**: o que cumprimos e o que falta, com prioridades |
 | [`../docs/guia-web-trilha.md`](../docs/guia-web-trilha.md) | **Guia de partida para as duas pessoas do web**: missão, inspiração no Duolingo, telas, exercícios, cuidados com o avatar, divisão e marcos |
-| [`../docs/contrato-api-web.md`](../docs/contrato-api-web.md) | **Contrato da API para o web** (tradutor e trilha gamificada), regras de gamificação e como usar o mock |
+| [`../docs/contrato-api-web.md`](../docs/contrato-api-web.md) | **Contrato da API para o web** (tradutor e trilha gamificada), regras de gamificação e como rodar a API para o web |
 | [`12-api.md`](12-api.md) | `api/`: endpoints, gerador stub, como plugar o modelo |
 | [`13-web.md`](13-web.md) | `web/`: front React e o avatar do VLibras (local) |
 | [`14-como-rodar-e-testar.md`](14-como-rodar-e-testar.md) | Comandos, venvs, Docker, testes |

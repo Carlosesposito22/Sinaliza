@@ -54,8 +54,7 @@ texto ─► web ─────────────────────
 | `embedded/` | **Sistema embarcado simulado**: totens de atendimento que publicam frases via MQTT (`totem.py`) | Pronto, com testes |
 | `receptor/` | Assina o broker MQTT, grava cada mensagem no Postgres e pede a inferência ao modelo pela API | Pronto, com testes |
 | `mosquitto/` | Configuração do broker MQTT (Eclipse Mosquitto) | Pronto |
-| `web/` | Front (React + Vite): tradutor e trilha de aprendizado. Toca os sinais no avatar do VLibras | Tradutor funcional; a trilha usa os endpoints `/learn/*` do código do `mock-api/`, que no compose roda como serviço `trilha` (o nginx do `web` repassa `/api/learn/` para ele) |
-| `mock-api/` | Mock da API para o time do web trabalhar sem o ML | Pronto |
+| `web/` | Front (React + Vite): tradutor e trilha de aprendizado. Toca os sinais no avatar do VLibras | Pronto: o tradutor mostra a decisão do modelo de ML por palavra; a trilha usa os endpoints `/learn/*` da `api` (regra, não ML), com o progresso no Postgres |
 | `notebooks/` | EDA, preparação, comparação de modelos, otimização e validação, com texto explicando cada decisão | Pronto |
 | `model/` | Experimento anterior (gerador de movimento, DTW); não é a entrega de ML | Mantido, não entra no compose |
 | `data/` | Vocabulário curado (210 sinais do V-LIBRASIL) e extração de keypoints (experimento anterior) | O V-LIBRASIL fica só local, fora do repositório (ver `references/21-datasets-de-treino.md`) |
@@ -84,7 +83,7 @@ O repositório segue a estrutura da especificação de Aprendizado de Máquina:
 
 Pastas e arquivos a mais, que a solução também usa: `receptor/` (recebe o MQTT e grava no banco), `mosquitto/`
 (configuração do broker), `airflow/` (scripts de partida da imagem do `Dockerfile`), `mlflow/` e `postgres/`
-(imagem e inicialização dos serviços), `web/` (front com o avatar, entrega de Projetos 6), `mock-api/`,
+(imagem e inicialização dos serviços), `web/` (front com o avatar, entrega de Projetos 6),
 `pyproject.toml` (só para o `pip install -e .` achar o `src/`), `references/` e `docs/` (documentação) e
 `model/` e `historico/` (experimentos anteriores, fora da solução). Os serviços além do pipeline de treino têm o
 próprio `Dockerfile` na pasta de cada um.

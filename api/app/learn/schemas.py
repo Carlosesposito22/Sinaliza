@@ -1,88 +1,14 @@
-"""Contrato web ↔ API (versão 2). Esta é a fonte de verdade dos formatos; ver docs/contrato-api-web.md.
+"""Formatos da trilha de aprendizado (`/learn/*`, contrato web ↔ API versão 2); ver docs/contrato-api-web.md.
 
-O mock e a API real devem devolver exatamente estes formatos. Mudou algo aqui? Mude o contrato
-(docs/contrato-api-web.md), `CONTRACT_VERSION` e `web/src/contract.ts` juntos.
+Os do tradutor ficam em `app/schemas.py`. Mudou algo aqui? Mude o contrato (docs/contrato-api-web.md),
+`CONTRACT_VERSION` e `web/src/contract.ts` juntos.
 """
 
 from typing import Annotated, Literal, Union
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 CONTRACT_VERSION = "2"
-
-# ---------------------------------------------------------------- tradutor (ML)
-
-
-class TranslateRequest(BaseModel):
-    text: str = Field(max_length=500)
-
-    @field_validator("text")
-    @classmethod
-    def text_must_not_be_blank(cls, value: str) -> str:
-        value = value.strip()
-        if not value:
-            raise ValueError("o texto não pode ser vazio")
-        return value
-
-
-class WordMatch(BaseModel):
-    """Como uma palavra do texto virou (ou não) um sinal.
-
-    `kind` (já existe hoje): `exact` está na tabela; `approx` aproximada por embedding;
-    `function` artigo/preposição sem sinal próprio; `ignored` sem sinal no vocabulário.
-    `decision` e `probability` (novos): o que o modelo de ML decidiu para a palavra.
-    """
-
-    word: str
-    gloss: str | None
-    kind: Literal["exact", "approx", "function", "ignored"]
-    score: float
-    decision: Literal["MANTER", "DESCARTAR"]
-    probability: float = Field(ge=0, le=1, description="probabilidade da classe MANTER")
-
-
-class PoseSequence(BaseModel):
-    fps: int
-    layout: dict[str, tuple[int, int]]
-    frames: list[list[list[float]]]
-
-
-class TranslateResponse(BaseModel):
-    text: str
-    glosses: list[str]
-    matches: list[WordMatch]
-    generator: str
-    pose: PoseSequence | None = Field(default=None, description="legado; o web não deve depender dele")
-    model_version: str = Field(description='ex.: "sinaliza-t1/1", "lista-fixa" ou "mock"')
-    latency_ms: int
-
-
-class SignInfo(BaseModel):
-    gloss: str
-    forms: list[str]
-    contexts: list[str]
-    note: str | None = None
-
-
-class VocabularyResponse(BaseModel):
-    signs: list[SignInfo]
-
-
-class Phrase(BaseModel):
-    text: str
-    glosses: list[str]
-    ignored: list[str]
-
-
-class Category(BaseModel):
-    id: str
-    label: str
-    phrases: list[Phrase]
-
-
-class CategoriesResponse(BaseModel):
-    categories: list[Category]
-
 
 # ---------------------------------------------------------------- trilha de aprendizado
 #
@@ -426,12 +352,6 @@ class ExamResult(BaseModel):
     must_redo_lesson_ids: list[str] = Field(description="reprovou: aulas a refazer antes da próxima tentativa")
     new_achievements: list[AchievementInfo] = Field(default_factory=list, description="conquistas ganhas agora")
     progress: Progress
-
-
-class Health(BaseModel):
-    status: str
-    contract_version: str
-    mock: bool
 
 
 # As classes de treino citam SignCheck e AchievementInfo, definidas depois delas.

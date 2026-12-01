@@ -5,7 +5,7 @@ Leia este arquivo primeiro. Ele junta o contexto que vocês precisam para andar 
 > **Mudança de 2026-11-17 (contrato v2): trilha por temas com prova.** Onde este guia fala em "unidades" e "lições", leia **temas** e **aulas**. Agora:
 >
 > - A pessoa percorre **temas** pré-programados (Escola, Família, Saúde), escritos em [`data/trilha.json`](../data/trilha.json). Cada tema tem aulas de sinais (ex.: escola, criança, banheiro), uma aula de **frases** (ex.: "A criança quer ir ao banheiro.") e termina numa **prova**.
-> - **Só o nosso dicionário:** tudo usa apenas os **210 sinais** de `data/vocabulary.json` (V-LIBRASIL). O mock recusa glosa fora dele.
+> - **Só o nosso dicionário:** tudo usa apenas os **210 sinais** de `data/vocabulary.json` (V-LIBRASIL). A API recusa glosa fora dele.
 > - **Prova** (`/prova/:themeId`, [`ExamPage.tsx`](../web/src/features/exam/ExamPage.tsx)): o avatar sinaliza **sem legenda** e a pessoa escreve o que entendeu. A API corrige por sinal. Com nota ≥ 70% o próximo tema abre; abaixo disso, as aulas do tema voltam a ficar pendentes (marcadas "refazer" na trilha) e a prova só reabre quando todas forem refeitas.
 > - **Fluxo da aula (M2) feito em 2026-11-17** em [`ExercisePlayer.tsx`](../web/src/features/lesson/ExercisePlayer.tsx) e [`Exercises.tsx`](../web/src/features/lesson/Exercises.tsx), usando o `LessonReducer` e a correção do Caio: os 7 tipos, incluindo `learn_phrase`, `phrase_to_text` e `sign_to_text` (escrever, como na prova). A legenda do avatar fica desligada enquanto a pessoa responde.
 > - **Treino:** revisão dos erros (`/revisao`), desafio do dia (`/desafio`), dicionário com os 210 sinais (`/dicionario`), conquistas (`/conquistas`) e velocidade do avatar (Devagar/Normal e "Câmera lenta"). "Sobre" saiu do menu e virou link no Perfil.
@@ -17,14 +17,16 @@ Construir, no `web/`, uma **trilha de aprendizado de sinais de Libras**, gamific
 
 - **Quem usa:** gente que quer aprender os primeiros sinais (familiares, colegas, profissionais de escola e saúde). Pensem em celular primeiro.
 - **O que existe hoje:** só o tradutor (`App.tsx`) e o avatar. A trilha é toda nova.
-- **O ML** fica com o Carlos. Vocês conversam com ele só pelo contrato; o **mock** responde no lugar do ML até ele terminar.
+- **O ML** fica com o Carlos. Vocês conversam com ele só pelo contrato. Desde 2026-11-30 não há mais mock: a trilha roda na API real (`api/app/learn/`).
 
 ## 2. Em 15 minutos: rodando
 
-Precisa de Node 20+, Docker (ou Python 3.12) e internet na primeira vez.
+Precisa de Node 20+, Python 3.12 e internet na primeira vez. Suba a API em um terminal, na pasta `api/` (sem o modelo de ML: o tradutor usa a lista fixa e a trilha funciona igual):
 
 ```bash
-docker compose --profile mock up --build mock-api
+py -3.12 -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt
+.venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
 ```
 
 Em outro terminal, na pasta `web/`:
@@ -36,9 +38,8 @@ npm run dev
 ```
 
 - `npm run signs` baixa, **uma vez**, os 209 sinais do dicionário do VLibras para `web/public/vlibras/signs/` (fora do git). Sem isso o avatar **soletra** em vez de sinalizar.
-- O front abre em http://localhost:5173 e fala com o mock em http://localhost:8000. Teste a API no navegador em http://localhost:8000/docs.
-- Sem Docker: veja [`mock-api/README.md`](../mock-api/README.md).
-- A porta 8000 é a da API real também: **suba o mock ou a API real, não os dois**.
+- O front abre em http://localhost:5173 e fala com a API em http://localhost:8000. Teste a API no navegador em http://localhost:8000/docs.
+- Tudo junto, com o modelo de ML e o progresso no Postgres: `docker compose up -d --build` na raiz e abra http://localhost:5173.
 - `npm run build` (tipos + build) e `npm test` precisam continuar passando.
 
 ## 3. O que já está pronto para vocês usarem
@@ -50,7 +51,7 @@ npm run dev
 | [`src/VLibrasAvatar.tsx`](../web/src/VLibrasAvatar.tsx) | O avatar: recebe `glosses` e toca (Ícaro, Hosana ou Guga) |
 | [`src/vlibras.ts`](../web/src/vlibras.ts) | Ponte com o player (`vlibrasPlayer().play(...)`, `toVlibrasGloss`) |
 | [`src/App.tsx`](../web/src/App.tsx), [`src/api.ts`](../web/src/api.ts) | O tradutor atual (exemplo de como consumir a API) |
-| [`../mock-api`](../mock-api/README.md) | O servidor de mentira, com a trilha de verdade (24 lições, 96 sinais) |
+| [`../api/app/learn`](../api/app/learn/router.py) | A trilha no servidor: endpoints, correção, conquistas e progresso (regra, não ML) |
 
 O que **não existe** e é de vocês: rotas, telas da trilha, componentes de exercício, estado global, design, testes de interface.
 
@@ -62,7 +63,7 @@ O que **não existe** e é de vocês: rotas, telas da trilha, componentes de exe
 4. **Não afirmar nada sobre a ordem dos sinais numa frase.** Por isso não há exercício de "montar a frase" na v1.
 5. **Não versionar** vídeos, `web/public/vlibras/signs/`, nem dados. O `.gitignore` já cuida dos sinais.
 6. **Não copiar o Duolingo.** Inspiração sim; mascote, nome, cores exatas, fontes, sons e textos deles, não (marca registrada e direito autoral). Criem a identidade do **Sinaliza**.
-7. **Mudou o formato da API?** Fale com o Carlos e mude `schemas.py`, o contrato, `contract.ts` e `openapi-mock.json` no mesmo pull request.
+7. **Mudou o formato da API?** Fale com o Carlos e mude `schemas.py`, o contrato, `contract.ts` e `openapi.json` no mesmo pull request.
 
 ## 5. A inspiração: o que aprender com o Duolingo
 
@@ -180,7 +181,7 @@ Dois fluxos que quase não se tocam, ligados por `contract.ts` e pelo layout.
 | --- | --- | --- |
 | **M1** Esqueleto | Rotas, layout, avatar montado uma vez, trilha listando unidades/lições do mock com estados | Navega Trilha → Lição → Trilha; bloqueada não abre |
 | **M2** Uma lição completa | Os 4 exercícios, verificação, feedback, barra de progresso, resultado | Joga a lição `familia-1` do início ao fim e o resultado bate com o `POST /complete` |
-| **M3** Gamificação | XP, estrelas, nível, sequência, meta, desbloqueio refletidos na trilha | Completar uma lição desbloqueia a próxima na tela, sem recarregar; `X-Mock-Today` mostra a sequência subindo |
+| **M3** Gamificação | XP, estrelas, nível, sequência, meta, desbloqueio refletidos na trilha | Completar uma lição desbloqueia a próxima na tela, sem recarregar; `X-Fake-Today` (com `SINALIZA_LEARN_FAKE_TODAY=true`) mostra a sequência subindo |
 | **M4** Polimento | Estados de carregando/erro, acessibilidade, celular, tema claro/escuro, perfil, tradutor com `decision`/`probability` | Passa a lista da seção 12 |
 | **M5** Integração | Trocar `VITE_API_URL` para a API real | Nada quebra; as diferenças viram issue para o Carlos |
 
@@ -196,10 +197,9 @@ Dois fluxos que quase não se tocam, ligados por `contract.ts` e pelo layout.
 
 ## 13. Como trabalhar com o ML e a API real
 
-- O mock **não é a API final**. Ele garante o formato e as regras. Quando a API real estiver pronta, só `VITE_API_URL` muda.
-- A API real **ainda não tem `/learn/*`**. Proposta: vocês mesmos implementam esses 4 endpoints num módulo `api/app/learn/` (mesmas regras do `mock-api/sinaliza_mock/store.py`, progresso em banco) para não editar os arquivos do ML. Podem começar por copiar a lógica do mock. Combinem com o Carlos quando for a hora.
-- O mock zera ao reiniciar; `DELETE /learn/progress` e o cabeçalho `X-Mock-Today` ajudam a testar. Códigos úteis: `400` sem `X-Learner-Id`, `409` lição bloqueada, `404` lição inexistente.
-- Precisam de um campo novo (ex.: dica por exercício, vidas, ranking)? Abram a conversa com o Carlos antes: ele muda o contrato, o mock e o `contract.ts` juntos.
+- **Juntado em 2026-11-30:** a lógica do mock foi para `api/app/learn/` (mesmas regras, progresso no Postgres) e o `mock-api/` saiu. O tradutor mostra a decisão do modelo por palavra. Mudem regras da trilha nesse módulo, não nos arquivos do ML.
+- Sem banco configurado, o progresso fica em memória e zera ao reiniciar a API; `DELETE /learn/progress` e o cabeçalho `X-Fake-Today` (com `SINALIZA_LEARN_FAKE_TODAY=true`) ajudam a testar. Códigos úteis: `400` sem `X-Learner-Id`, `409` lição bloqueada, `404` lição inexistente.
+- Precisam de um campo novo (ex.: dica por exercício, vidas, ranking)? Abram a conversa com o Carlos antes: ele muda o contrato, a API e o `contract.ts` juntos.
 
 ## 14. Ideias para depois do básico (opcional)
 

@@ -133,7 +133,7 @@ Diga você antes que ele pergunte:
 | **1 pessoa (Carlos)** | **ML e API**: texto → glosa, e o que a rubrica pede (Airflow, integração do modelo, banco, Docker Compose, painel, apresentação) |
 | **2 pessoas** | **Web**: trilha de aprendizado de Libras gamificada, inspirada no Duolingo |
 
-ML e web andam independentes pelo **contrato de API** em [`docs/contrato-api-web.md`](../docs/contrato-api-web.md) e pelo **mock** em [`mock-api/`](../mock-api/README.md), que o web usa enquanto o ML não termina. Na hora de juntar, o web troca só `VITE_API_URL`.
+ML e web andam independentes pelo **contrato de API** em [`docs/contrato-api-web.md`](../docs/contrato-api-web.md) e pelo **mock** em [`mock-api/`](../mock-api/README.md), que o web usa enquanto o ML não termina. Na hora de juntar, o web troca só `VITE_API_URL`. **Juntado em 2026-11-30:** a trilha foi para a API real (`api/app/learn/`, progresso no Postgres), o tradutor do web passou a mostrar a decisão do modelo e o `mock-api/` saiu.
 
 **Pontos de atenção:**
 
