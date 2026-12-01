@@ -34,8 +34,12 @@ button:active:not(:disabled),
 .btn:active {
   transform: translateY(1px);
 }
+/* Desativado: cinza neutro, qualquer que seja a cor do botão (com transparência, o âmbar e o verde ficavam
+   com cor de barro). */
 button:disabled {
-  opacity: 0.5;
+  color: var(--muted);
+  background: var(--surface-2);
+  border-color: var(--border);
   cursor: not-allowed;
 }
 button svg,
@@ -202,9 +206,9 @@ button.chip[aria-pressed="true"] {
   color: var(--muted);
   font-size: 0.78rem;
   line-height: 1.5;
-  background: var(--surface-2);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius);
+  background: transparent;
+  border-left: 3px solid var(--border-strong);
+  border-radius: 0;
 }
 
 /* ---- etiquetas ----------------------------------------------------------------------- */
@@ -309,10 +313,10 @@ button.chip[aria-pressed="true"] {
   font-size: clamp(1rem, 2.6vw, 1.3rem);
 }
 
-/* ---- emblemas das conquistas (Badge.tsx): medalha redonda, troféu em escudo --------- */
+/* ---- emblemas das conquistas (Badge.tsx): medalha redonda, troféu em escudo. Cor chapada por nível
+   (bronze, prata, ouro), com um anel da mesma cor; sem gradiente nem relevo. ------------------------- */
 .badge {
-  --tier: #c0773a;
-  --tier2: #f2b27c;
+  --tier: #a5612a;
   position: relative;
   display: inline-grid;
   place-items: center;
@@ -320,17 +324,15 @@ button.chip[aria-pressed="true"] {
   width: 64px;
   height: 64px;
   color: #fff;
-  background: linear-gradient(145deg, var(--tier2), var(--tier));
-  border: 3px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--tier) 70%, #000), inset 0 2px 6px rgba(255, 255, 255, 0.4);
+  background: var(--tier);
+  border: 0;
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px color-mix(in srgb, var(--tier) 35%, transparent);
 }
 .badge.tier-silver {
-  --tier: #7f8ca3;
-  --tier2: #e1e7f0;
+  --tier: #6b7891;
 }
 .badge.tier-gold {
-  --tier: #d49200;
-  --tier2: #ffe07a;
+  --tier: #b98200;
 }
 .badge-medal {
   border-radius: 50%;
@@ -341,18 +343,16 @@ button.chip[aria-pressed="true"] {
 .badge-icon {
   width: 46%;
   height: 46%;
-  stroke-width: 2.4;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  stroke-width: 2.2;
 }
 .badge.locked {
   color: var(--muted);
   background: var(--surface-2);
-  border: 2px dashed var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   box-shadow: none;
 }
 .badge.locked .badge-icon {
   opacity: 0.45;
-  filter: none;
 }
 .badge-lock {
   position: absolute;
@@ -374,6 +374,5 @@ button.chip[aria-pressed="true"] {
 .badge-sm {
   width: 36px;
   height: 36px;
-  border-width: 2px;
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--tier) 70%, #000);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px color-mix(in srgb, var(--tier) 35%, transparent);
 }

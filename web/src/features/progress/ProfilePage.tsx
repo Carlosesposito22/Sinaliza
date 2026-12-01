@@ -1,9 +1,8 @@
 // Perfil: XP, nível, sequência e o que a pessoa já concluiu. Tudo vem de GET /learn/progress e /learn/path
 // (via LearnContext). O perfil é anônimo: o id fica guardado só neste navegador.
-import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "../../ui/ThemeToggle";
-import { BookOpen, Flame, Hand, Map as MapIcon, Medal, Star, Target, Trophy } from "lucide-react";
+import { Medal, Target } from "lucide-react";
 import { useLearn } from "./LearnContext";
 import { ErrorView, LoadingView } from "./StatusViews";
 import { goalPercent, levelPercent, profileStats } from "../trail/trail";
@@ -36,21 +35,21 @@ export function ProfilePage() {
         </div>
       </section>
 
-      <div className="tiles">
-        <Tile icon={<Flame />} value={progress.streak_days} label={progress.streak_days === 1 ? "dia seguido" : "dias seguidos"} />
-        <Tile icon={<Trophy />} value={progress.best_streak} label="melhor sequência" />
-        <Tile icon={<BookOpen />} value={`${s.lessonsCompleted}/${s.lessonsTotal}`} label="lições concluídas" />
-        <Tile icon={<Star />} value={`${s.stars}/${s.maxStars}`} label="estrelas" />
-        <Tile icon={<Hand />} value={s.signsLearned} label="sinais vistos" />
-        <Tile icon={<MapIcon />} value={`${s.themesPassed}/${s.themesTotal}`} label="temas aprovados" />
-      </div>
+      <dl className="tiles card" aria-label="Números do seu progresso">
+        <Tile value={progress.streak_days} label={progress.streak_days === 1 ? "dia seguido" : "dias seguidos"} />
+        <Tile value={progress.best_streak} label="melhor sequência" />
+        <Tile value={s.signsLearned} label="sinais vistos" />
+        <Tile value={s.lessonsCompleted} of={s.lessonsTotal} label="aulas concluídas" />
+        <Tile value={s.themesPassed} of={s.themesTotal} label="temas aprovados" />
+        <Tile value={s.stars} of={s.maxStars} label="estrelas" />
+      </dl>
 
       <section className="card" aria-labelledby="meta">
         <h2 id="meta">
           <Target size={18} className="ic ic-zap" aria-hidden="true" /> Meta de hoje
         </h2>
         <p>
-          {progress.xp_today}/{progress.daily_goal_xp} XP{progress.goal_reached_today ? ", meta cumprida" : ""}
+          {progress.xp_today} de {progress.daily_goal_xp} XP{progress.goal_reached_today ? ", meta cumprida" : ""}
         </p>
         <div className="bar" role="progressbar" aria-label="Meta de hoje" aria-valuemin={0} aria-valuemax={100} aria-valuenow={goal}>
           <div className={progress.goal_reached_today ? "bar-fill done" : "bar-fill"} style={{ width: `${goal}%` }} />
@@ -67,14 +66,14 @@ export function ProfilePage() {
   );
 }
 
-function Tile({ icon, value, label }: { icon: ReactNode; value: number | string; label: string }) {
+function Tile({ value, of, label }: { value: number; of?: number; label: string }) {
   return (
     <div className="tile">
-      <span className="tile-icon" aria-hidden="true">
-        {icon}
-      </span>
-      <strong className="tile-value">{value}</strong>
-      <span className="tile-label">{label}</span>
+      <dt className="tile-label">{label}</dt>
+      <dd className="tile-value">
+        {value}
+        {of !== undefined && <span className="tile-of"> de {of}</span>}
+      </dd>
     </div>
   );
 }
