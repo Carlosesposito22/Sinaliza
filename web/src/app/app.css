@@ -1437,6 +1437,46 @@ button.phrase {
   background: var(--teal);
   border-radius: 9px;
 }
+.model-decisions {
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.model-decisions summary {
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.model-decisions strong {
+  color: var(--text);
+}
+.model-decisions table {
+  width: 100%;
+  margin: 10px 0 6px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.model-decisions th,
+.model-decisions td {
+  padding: 5px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.model-decisions th {
+  color: var(--muted);
+  font-weight: 700;
+}
+.model-decisions .num {
+  font-variant-numeric: tabular-nums;
+}
+.model-decisions .keep {
+  color: var(--success);
+  font-weight: 700;
+}
+.model-decisions .drop {
+  color: var(--muted);
+}
 
 /* ---- 10. aviso de conquista nova --------------------------------------------------------- */
 .achievement-toast {

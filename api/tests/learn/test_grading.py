@@ -1,4 +1,4 @@
-from sinaliza_mock.grading import exam_score, grade_answer, normalize
+from app.learn.grading import exam_score, grade_answer, normalize
 
 # Formas aceitas no formato do Content.accept_table (glosas do vocabulário curado).
 ACCEPT = {

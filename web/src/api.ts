@@ -1,28 +1,7 @@
-export interface PoseSequence {
-  fps: number;
-  layout: Record<string, [number, number]>;
-  frames: number[][][];
-}
+// Formatos do tradutor: os do contrato (`contract.ts`), com a decisão do modelo de ML por palavra.
+import type { TranslateResponse } from "./contract";
 
-// exact: está na tabela. approx: aproximada por embedding (proposta). function: artigo ou
-// preposição, sem sinal próprio. ignored: sem sinal no vocabulário.
-export type MatchKind = "exact" | "approx" | "function" | "ignored";
-
-export interface WordMatch {
-  word: string;
-  gloss: string | null;
-  kind: MatchKind;
-  score: number;
-}
-
-export interface TranslateResponse {
-  text: string;
-  glosses: string[];
-  matches: WordMatch[];
-  // "playback": gravações reais tocadas em sequência; "stub": aceno de teste, não corresponde aos sinais.
-  generator: string;
-  pose: PoseSequence;
-}
+export type { Decision, MatchKind, TranslateResponse, WordMatch } from "./contract";
 
 export interface Phrase {
   text: string;

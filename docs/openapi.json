@@ -1,104 +1,15 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Sinaliza API (mock)",
-    "version": "contrato-2"
+    "title": "Sinaliza API",
+    "version": "0.3.0"
   },
   "paths": {
-    "/health": {
-      "get": {
-        "summary": "Health",
-        "operationId": "health_health_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Health"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/vocabulary": {
-      "get": {
-        "summary": "Get Vocabulary",
-        "operationId": "get_vocabulary_vocabulary_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VocabularyResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/categories": {
-      "get": {
-        "summary": "Get Categories",
-        "operationId": "get_categories_categories_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CategoriesResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/translate": {
-      "post": {
-        "summary": "Translate",
-        "operationId": "translate_translate_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TranslateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TranslateResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/learn/path": {
       "get": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Path",
         "operationId": "learn_path_learn_path_get",
         "responses": {
@@ -117,6 +28,9 @@
     },
     "/learn/lessons/{lesson_id}": {
       "get": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Lesson",
         "operationId": "learn_lesson_learn_lessons__lesson_id__get",
         "parameters": [
@@ -156,6 +70,9 @@
     },
     "/learn/progress": {
       "get": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Progress",
         "operationId": "learn_progress_learn_progress_get",
         "parameters": [
@@ -176,7 +93,7 @@
             }
           },
           {
-            "name": "x-mock-today",
+            "name": "x-fake-today",
             "in": "header",
             "required": false,
             "schema": {
@@ -188,7 +105,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Mock-Today"
+              "title": "X-Fake-Today"
             }
           }
         ],
@@ -216,8 +133,11 @@
         }
       },
       "delete": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Reset",
-        "description": "Só no mock: zera o progresso de quem chamou (a API real pode não oferecer).",
+        "description": "Zera o progresso de quem chamou (perfil anônimo; usado na tela de perfil).",
         "operationId": "learn_reset_learn_progress_delete",
         "parameters": [
           {
@@ -256,6 +176,9 @@
     },
     "/learn/lessons/{lesson_id}/complete": {
       "post": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Complete",
         "operationId": "learn_complete_learn_lessons__lesson_id__complete_post",
         "parameters": [
@@ -285,7 +208,7 @@
             }
           },
           {
-            "name": "x-mock-today",
+            "name": "x-fake-today",
             "in": "header",
             "required": false,
             "schema": {
@@ -297,7 +220,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Mock-Today"
+              "title": "X-Fake-Today"
             }
           }
         ],
@@ -337,6 +260,9 @@
     },
     "/learn/themes/{theme_id}/exam": {
       "get": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Exam",
         "description": "As questões da prova, sem o gabarito: o avatar toca `glosses` e a pessoa escreve o que entendeu.",
         "operationId": "learn_exam_learn_themes__theme_id__exam_get",
@@ -367,7 +293,7 @@
             }
           },
           {
-            "name": "x-mock-today",
+            "name": "x-fake-today",
             "in": "header",
             "required": false,
             "schema": {
@@ -379,7 +305,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Mock-Today"
+              "title": "X-Fake-Today"
             }
           }
         ],
@@ -407,6 +333,9 @@
         }
       },
       "post": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Exam Submit",
         "description": "Corrige a prova (regra, não ML). Questão sem resposta vale 0.",
         "operationId": "learn_exam_submit_learn_themes__theme_id__exam_post",
@@ -437,7 +366,7 @@
             }
           },
           {
-            "name": "x-mock-today",
+            "name": "x-fake-today",
             "in": "header",
             "required": false,
             "schema": {
@@ -449,7 +378,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Mock-Today"
+              "title": "X-Fake-Today"
             }
           }
         ],
@@ -489,6 +418,9 @@
     },
     "/learn/achievements": {
       "get": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Achievements",
         "description": "Todas as conquistas (medalhas e troféus), ganhas ou não, com quanto falta para cada uma.",
         "operationId": "learn_achievements_learn_achievements_get",
@@ -510,7 +442,7 @@
             }
           },
           {
-            "name": "x-mock-today",
+            "name": "x-fake-today",
             "in": "header",
             "required": false,
             "schema": {
@@ -522,7 +454,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Mock-Today"
+              "title": "X-Fake-Today"
             }
           }
         ],
@@ -552,6 +484,9 @@
     },
     "/learn/check": {
       "post": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Check",
         "description": "Corrige uma resposta escrita de treino (`sign_to_text`) com a mesma regra da prova. Não grava nada.",
         "operationId": "learn_check_learn_check_post",
@@ -591,6 +526,9 @@
     },
     "/learn/review": {
       "get": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Review",
         "description": "Sessão de revisão com os sinais que a pessoa mais errou em aulas e provas.",
         "operationId": "learn_review_learn_review_get",
@@ -638,6 +576,9 @@
     },
     "/learn/challenge": {
       "get": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Challenge",
         "description": "Desafio do dia: sinais sorteados entre os que a pessoa já viu (o mesmo sorteio o dia todo).",
         "operationId": "learn_challenge_learn_challenge_get",
@@ -659,7 +600,7 @@
             }
           },
           {
-            "name": "x-mock-today",
+            "name": "x-fake-today",
             "in": "header",
             "required": false,
             "schema": {
@@ -671,7 +612,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Mock-Today"
+              "title": "X-Fake-Today"
             }
           }
         ],
@@ -701,6 +642,9 @@
     },
     "/learn/practice/{session_id}/complete": {
       "post": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Practice Complete",
         "operationId": "learn_practice_complete_learn_practice__session_id__complete_post",
         "parameters": [
@@ -730,7 +674,7 @@
             }
           },
           {
-            "name": "x-mock-today",
+            "name": "x-fake-today",
             "in": "header",
             "required": false,
             "schema": {
@@ -742,7 +686,7 @@
                   "type": "null"
                 }
               ],
-              "title": "X-Mock-Today"
+              "title": "X-Fake-Today"
             }
           }
         ],
@@ -782,6 +726,9 @@
     },
     "/learn/dictionary": {
       "get": {
+        "tags": [
+          "trilha"
+        ],
         "summary": "Learn Dictionary",
         "description": "Os 210 sinais do vocabulário curado, com os que a pessoa já viu nas aulas marcados.",
         "operationId": "learn_dictionary_learn_dictionary_get",
@@ -810,6 +757,151 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DictionaryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "description": "`model` mostra qual decide as palavras agora; `carregando` enquanto o modelo ainda não chegou.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "summary": "Ready",
+        "description": "200 quando a primeira tentativa de carregar o modelo terminou; 503 enquanto carrega.\n\nUsado pelo healthcheck do compose para a API passar pelo pico de memória da carga (~2,8 GB) antes de o\nAirflow subir. Sem modelo registrado (máquina nova), também fica pronta e atende com a lista fixa.",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Ready Ready Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vocabulary": {
+      "get": {
+        "summary": "Get Vocabulary",
+        "operationId": "get_vocabulary_vocabulary_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VocabularyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "summary": "Get Categories",
+        "operationId": "get_categories_categories_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/translate": {
+      "post": {
+        "summary": "Translate",
+        "operationId": "translate_translate_post",
+        "parameters": [
+          {
+            "name": "x-origem",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Origem"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslateResponse"
                 }
               }
             }
@@ -1376,29 +1468,6 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
-      },
-      "Health": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "title": "Status"
-          },
-          "contract_version": {
-            "type": "string",
-            "title": "Contract Version"
-          },
-          "mock": {
-            "type": "boolean",
-            "title": "Mock"
-          }
-        },
-        "type": "object",
-        "required": [
-          "status",
-          "contract_version",
-          "mock"
-        ],
-        "title": "Health"
       },
       "LearnPhrase": {
         "properties": {
@@ -2532,20 +2601,12 @@
             "title": "Generator"
           },
           "pose": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PoseSequence"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "legado; o web não deve depender dele"
+            "$ref": "#/components/schemas/PoseSequence"
           },
           "model_version": {
             "type": "string",
             "title": "Model Version",
-            "description": "ex.: \"sinaliza-t1/1\", \"lista-fixa\" ou \"mock\""
+            "description": "ex.: \"sinaliza-t1/1\", ou \"lista-fixa\" se o modelo não está disponível"
           },
           "latency_ms": {
             "type": "integer",
@@ -2558,6 +2619,7 @@
           "glosses",
           "matches",
           "generator",
+          "pose",
           "model_version",
           "latency_ms"
         ],
@@ -2662,8 +2724,7 @@
             "type": "number",
             "maximum": 1.0,
             "minimum": 0.0,
-            "title": "Probability",
-            "description": "probabilidade da classe MANTER"
+            "title": "Probability"
           }
         },
         "type": "object",
@@ -2676,7 +2737,7 @@
           "probability"
         ],
         "title": "WordMatch",
-        "description": "Como uma palavra do texto virou (ou não) um sinal.\n\n`kind` (já existe hoje): `exact` está na tabela; `approx` aproximada por embedding;\n`function` artigo/preposição sem sinal próprio; `ignored` sem sinal no vocabulário.\n`decision` e `probability` (novos): o que o modelo de ML decidiu para a palavra."
+        "description": "Como uma palavra do texto virou (ou não) um sinal.\n\n`exact`: está na tabela. `approx`: aproximada por embedding (proposta, com\n`score`). `function`: artigo/preposição, sem sinal próprio. `ignored`: sem sinal."
       },
       "WordToSign": {
         "properties": {

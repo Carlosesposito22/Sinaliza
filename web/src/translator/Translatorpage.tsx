@@ -3,21 +3,42 @@ import { Languages } from "lucide-react";
 import { fetchCategories, fetchVocabulary, translate, type Category, type TranslateResponse, type WordMatch } from "../api";
 import { useAvatarGlosses } from "../app/AvatarContext";
 
-function MatchWord({ match }: { match: WordMatch }) {
+const percent = (value: number) => `${Math.round(value * 100)}%`;
+
+// O que o classificador T1 (ML nosso) decidiu para a palavra: manter ou descartar, com a probabilidade de manter.
+function decisionText(match: WordMatch): string {
+  const verb = match.decision === "MANTER" ? "manteve" : "descartou";
+  return `o modelo ${verb} a palavra (probabilidade de manter: ${percent(match.probability)})`;
+}
+
+// Sem modelo (lista fixa, regra), a decisão não é de ML e não vale mostrar probabilidade.
+function usesModel(result: TranslateResponse): boolean {
+  return !result.model_version.startsWith("lista-fixa");
+}
+
+function MatchWord({ match, model }: { match: WordMatch; model: boolean }) {
+  const decision = model ? decisionText(match) : null;
   if (match.kind === "function") {
-    return <span className="word function">{match.word}</span>;
-  }
-  if (match.kind === "ignored") {
     return (
-      <span className="word ignored" title="sem sinal no vocabulário">
+      <span className="word function" title={decision ?? "palavra funcional, sem sinal próprio"}>
         {match.word}
       </span>
     );
   }
-  const title =
-    match.kind === "approx"
-      ? `aproximada por similaridade (${Math.round(match.score * 100)}%): confira se o sinal serve`
-      : undefined;
+  if (match.kind === "ignored") {
+    const reason = match.decision === "DESCARTAR" ? "descartada" : "sem sinal no vocabulário";
+    return (
+      <span className="word ignored" title={decision ? `${reason}; ${decision}` : reason}>
+        {match.word}
+      </span>
+    );
+  }
+  const title = [
+    match.kind === "approx" ? `aproximada por similaridade (${percent(match.score)}): confira se o sinal serve` : null,
+    decision,
+  ]
+    .filter(Boolean)
+    .join("; ") || undefined;
   return (
     <span className={`word ${match.kind}`} title={title}>
       <span className="source">{match.word}</span>
@@ -138,7 +159,7 @@ export function TranslatorPage() {
         <section className="result" aria-label="Palavras e sinais">
           <p className="words">
             {result.matches.map((m, i) => (
-              <MatchWord key={`${m.word}-${i}`} match={m} />
+              <MatchWord key={`${m.word}-${i}`} match={m} model={usesModel(result)} />
             ))}
           </p>
           <ol className="glosses" aria-label="Sequência de sinais">
@@ -153,6 +174,7 @@ export function TranslatorPage() {
             </p>
           )}
           {hasIgnored && <p className="note">Palavras riscadas não têm sinal no vocabulário e foram ignoradas.</p>}
+          <ModelDecisions result={result} />
         </section>
       )}
 
@@ -163,5 +185,46 @@ export function TranslatorPage() {
         </p>
       )}
     </main>
+  );
+}
+// Onde entra o ML: o classificador T1, treinado por nós no VLibrasBD, decide se cada palavra vira sinal.
+function ModelDecisions({ result }: { result: TranslateResponse }) {
+  const model = usesModel(result);
+  return (
+    <details className="model-decisions">
+      <summary>
+        {model ? (
+          <>
+            Palavras escolhidas pelo modelo de ML <strong>{result.model_version}</strong> em {result.latency_ms} ms
+          </>
+        ) : (
+          <>Modelo de ML indisponível: palavras escolhidas pela lista fixa (regra, sem ML) em {result.latency_ms} ms</>
+        )}
+      </summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Palavra</th>
+            <th scope="col">Decisão</th>
+            {model && <th scope="col">Prob. de manter</th>}
+            <th scope="col">Sinal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {result.matches.map((m, i) => (
+            <tr key={`${m.word}-${i}`}>
+              <td>{m.word}</td>
+              <td className={m.decision === "MANTER" ? "keep" : "drop"}>{m.decision === "MANTER" ? "manter" : "descartar"}</td>
+              {model && <td className="num">{percent(m.probability)}</td>}
+              <td>{m.gloss ? `${m.kind === "approx" ? "~ " : ""}${m.gloss}` : "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="note">
+        O modelo só decide se a palavra entra na sequência. Qual sinal ela vira vem do vocabulário curado (regra), e
+        palavras sem sinal são ignoradas mesmo quando o modelo as mantém.
+      </p>
+    </details>
   );
 }

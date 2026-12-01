@@ -1,5 +1,5 @@
-// Tipos do contrato web ↔ API (versão 2). Espelham mock-api/sinaliza_mock/schemas.py e
-// docs/contrato-api-web.md. Mudou um deles? Mude os três juntos e a versão do contrato.
+// Tipos do contrato web ↔ API (versão 2). Espelham api/app/schemas.py (tradutor), api/app/learn/schemas.py
+// (trilha) e docs/contrato-api-web.md. Mudou um deles? Mude todos juntos e a versão do contrato.
 
 export const CONTRACT_VERSION = "2";
 
@@ -25,7 +25,7 @@ export interface TranslateResponse {
   generator: string;
   // Legado: o avatar do VLibras toca `glosses`; não dependa de `pose`.
   pose: unknown | null;
-  // "sinaliza-t1/1", "lista-fixa" ou "mock".
+  // "sinaliza-t1/1" (modelo de ML) ou "lista-fixa" (regra, quando o modelo não está disponível).
   model_version: string;
   latency_ms: number;
 }

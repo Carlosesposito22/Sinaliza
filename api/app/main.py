@@ -10,6 +10,8 @@ from . import phrases
 from .embeddings import build_embedder
 from .generator import PoseGenerator, StubGenerator
 from .inference_log import InferenceLog, clean_origin
+from .learn.router import router as learn_router
+from .learn.schemas import CONTRACT_VERSION
 from .model_provider import create_provider
 from .motion_generator import MotionPlayback
 from .schemas import (
@@ -33,6 +35,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# Trilha de aprendizado (`/learn/*`): regra, não ML. Progresso no Postgres quando SINALIZA_LEARN_DATABASE_URL existe.
+app.include_router(learn_router)
 
 vocabulary = Vocabulary.load()
 threshold = os.environ.get("SINALIZA_APPROX_THRESHOLD")
@@ -85,7 +89,7 @@ def health() -> dict[str, str | bool]:
         model = "lista-fixa (carregando o modelo)"
     else:
         model = "lista-fixa"
-    return {"status": "ok", "contract_version": "1", "mock": False, "model": model}
+    return {"status": "ok", "contract_version": CONTRACT_VERSION, "mock": False, "model": model}
 
 
 @app.get("/ready")

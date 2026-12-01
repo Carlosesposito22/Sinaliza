@@ -3,8 +3,9 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from sinaliza_mock import content as content_module
-from sinaliza_mock.server import app, content, store
+from app.learn import content as content_module
+from app.learn.router import content, store
+from app.main import app
 
 client = TestClient(app)
 HEADERS = {"X-Learner-Id": "teste-1"}
@@ -12,37 +13,18 @@ HEADERS = {"X-Learner-Id": "teste-1"}
 
 @pytest.fixture(autouse=True)
 def clean():
-    store.learners.clear()
+    store.repository.clear()
     yield
-    store.learners.clear()
+    store.repository.clear()
 
 
 def vocabulary_glosses():
     return {s["gloss"] for s in content_module.load_signs()}
 
 
-def test_health_informa_contrato_e_mock():
+def test_health_informa_o_contrato_v2_e_que_nao_e_mock():
     body = client.get("/health").json()
-    assert body == {"status": "ok", "contract_version": "2", "mock": True}
-
-
-def test_translate_tem_os_campos_novos_do_contrato():
-    response = client.post("/translate", json={"text": "A criança vai à escola"})
-    assert response.status_code == 200
-    assert response.headers["X-Sinaliza-Mock"] == "1"
-    body = response.json()
-    assert body["model_version"] == "mock" and body["pose"] is None and body["latency_ms"] >= 1
-    assert body["glosses"]
-    for match in body["matches"]:
-        assert match["decision"] in ("MANTER", "DESCARTAR")
-        assert 0 <= match["probability"] <= 1
-    assert {"word", "gloss", "kind", "score"} <= set(body["matches"][0])
-
-
-def test_translate_erros_seguem_o_formato_detail():
-    assert client.post("/translate", json={"text": "   "}).status_code == 422
-    sem_sinais = client.post("/translate", json={"text": "xyzzy plugh"})
-    assert sem_sinais.status_code == 422 and isinstance(sem_sinais.json()["detail"], str)
+    assert body["contract_version"] == "2" and body["mock"] is False
 
 
 def test_vocabulary_e_categories_existem():
@@ -69,7 +51,7 @@ def test_trilha_so_usa_o_vocabulario_curado():
             assert all(g in trilha["signs"] for g in all_glosses(payload)), (lesson.id, payload["id"])
 
 
-def test_glosa_fora_do_vocabulario_impede_o_mock_de_subir():
+def test_glosa_fora_do_vocabulario_impede_a_api_de_subir():
     trilha = content_module.load_trilha()
     trilha["signs"]["PROFESSOR"] = {"word": "professora", "accept": []}
     with pytest.raises(ValueError, match="PROFESSOR"):
@@ -98,7 +80,7 @@ def test_gabarito_da_prova_tira_nota_maxima():
 
 
 def content_module_grade(item) -> float:
-    from sinaliza_mock.grading import grade_answer
+    from app.learn.grading import grade_answer
 
     return grade_answer(item.expected_text, item.glosses, content.accept_table, item.expected_text).score
 
@@ -260,11 +242,11 @@ def test_sequencia_de_dias():
     first, second, third = content.theme_lessons["escola"][:3]
 
     def on(lesson, day):
-        return complete(lesson, headers={**HEADERS, "X-Mock-Today": day}).json()
+        return complete(lesson, headers={**HEADERS, "X-Fake-Today": day}).json()
 
     assert on(first, "2026-11-02")["progress"]["streak_days"] == 1
     assert on(second, "2026-11-03")["progress"]["streak_days"] == 2
-    lido = client.get("/learn/progress", headers={**HEADERS, "X-Mock-Today": "2026-11-06"}).json()
+    lido = client.get("/learn/progress", headers={**HEADERS, "X-Fake-Today": "2026-11-06"}).json()
     assert lido["streak_days"] == 0 and lido["best_streak"] == 2
     assert on(third, "2026-11-06")["progress"]["streak_days"] == 1
 
@@ -285,8 +267,7 @@ def test_reset_zera_o_progresso():
 def test_openapi_exportado_esta_em_dia():
     from pathlib import Path
 
-    exported = Path(__file__).resolve().parents[2] / "docs" / "openapi-mock.json"
-    if exported.exists():
-        assert json.loads(exported.read_text(encoding="utf-8")) == app.openapi(), (
-            "docs/openapi-mock.json desatualizado: rode `python -m sinaliza_mock.export_openapi`"
-        )
+    exported = Path(__file__).resolve().parents[3] / "docs" / "openapi.json"
+    assert json.loads(exported.read_text(encoding="utf-8")) == app.openapi(), (
+        "docs/openapi.json desatualizado: rode `python -m app.export_openapi` na pasta api/"
+    )

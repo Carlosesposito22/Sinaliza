@@ -3,7 +3,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from sinaliza_mock.server import app, content, store
+from app.learn.router import content, store
+from app.main import app
 
 client = TestClient(app)
 HEADERS = {"X-Learner-Id": "treino-1"}
@@ -11,21 +12,19 @@ HEADERS = {"X-Learner-Id": "treino-1"}
 
 @pytest.fixture(autouse=True)
 def clean():
-    store.learners.clear()
-    store.sessions.clear()
+    store.repository.clear()
     yield
-    store.learners.clear()
-    store.sessions.clear()
+    store.repository.clear()
 
 
 def complete(lesson_id, correct=10, total=10, mistakes=(), day=None):
-    headers = {**HEADERS, **({"X-Mock-Today": day} if day else {})}
+    headers = {**HEADERS, **({"X-Fake-Today": day} if day else {})}
     body = {"correct": correct, "total": total, "mistakes": list(mistakes)}
     return client.post(f"/learn/lessons/{lesson_id}/complete", headers=headers, json=body).json()
 
 
 def finish_practice(session, wrong_ids=(), day=None):
-    headers = {**HEADERS, **({"X-Mock-Today": day} if day else {})}
+    headers = {**HEADERS, **({"X-Fake-Today": day} if day else {})}
     total = len(session["exercises"])
     body = {"correct": total - len(wrong_ids), "total": total, "mistakes": list(wrong_ids)}
     return client.post(f"/learn/practice/{session['id']}/complete", headers=headers, json=body)
@@ -110,7 +109,7 @@ def test_desafio_precisa_de_aula_feita():
 
 def test_desafio_usa_sinais_vistos_e_e_o_mesmo_no_dia():
     complete("escola-1", day="2026-11-17")
-    day = {**HEADERS, "X-Mock-Today": "2026-11-17"}
+    day = {**HEADERS, "X-Fake-Today": "2026-11-17"}
     first = client.get("/learn/challenge", headers=day).json()
     again = client.get("/learn/challenge", headers=day).json()
     assert first["glosses"] == again["glosses"] and set(first["glosses"]) <= set(content.lesson_glosses["escola-1"])
@@ -120,14 +119,14 @@ def test_desafio_usa_sinais_vistos_e_e_o_mesmo_no_dia():
 
 def test_desafio_da_xp_uma_vez_por_dia():
     complete("escola-1", day="2026-11-17")
-    day = {**HEADERS, "X-Mock-Today": "2026-11-17"}
+    day = {**HEADERS, "X-Fake-Today": "2026-11-17"}
     result = finish_practice(client.get("/learn/challenge", headers=day).json(), day="2026-11-17").json()
     assert result["passed"] and result["xp_gained"] == 15 and result["progress"]["challenge_done_today"]
     assert "desafio-do-dia" in {a["id"] for a in result["new_achievements"]}
     session = client.get("/learn/challenge", headers=day).json()
     assert session["completed_today"]
     assert finish_practice(session, day="2026-11-17").json()["xp_gained"] == 0
-    tomorrow = client.get("/learn/progress", headers={**HEADERS, "X-Mock-Today": "2026-11-18"}).json()
+    tomorrow = client.get("/learn/progress", headers={**HEADERS, "X-Fake-Today": "2026-11-18"}).json()
     assert not tomorrow["challenge_done_today"]
 
 

@@ -153,25 +153,6 @@ services:
       api:
         condition: service_healthy
 
-  # Mock da API para o time do web trabalhar sem o ML. Usa a porta 8000, a mesma da `api`:
-  # suba um OU outro. `docker compose --profile mock up mock-api`
-  mock-api:
-    profiles: ["mock"]
-    build:
-      context: .
-      dockerfile: mock-api/Dockerfile
-    ports:
-      - "8000:8000"
-
-  # Trilha de aprendizado (`/learn/*`) para o web do compose: a API real ainda não tem esses
-  # endpoints. Mesmo código do `mock-api`, sem porta no host (o nginx do `web` repassa só
-  # `/api/learn/` para cá; o tradutor continua na `api` com o modelo). Regra, não ML.
-  # O progresso fica em memória e some ao reiniciar o container.
-  trilha:
-    build:
-      context: .
-      dockerfile: mock-api/Dockerfile
-
   api:
     build:
       context: .
@@ -193,6 +174,9 @@ services:
       # `monitoramento` apaga o texto depois de SINALIZA_RETENCAO_DIAS.
       SINALIZA_LOG_DATABASE_URL: postgresql+psycopg://sinaliza:${POSTGRES_PASSWORD:-sinaliza}@postgres:5432/sinaliza
       SINALIZA_LOG_TEXT: ${SINALIZA_LOG_TEXT:-false}
+      # Trilha de aprendizado (`/learn/*`, regra, não ML): o progresso de cada perfil anônimo fica na tabela
+      # `progresso_trilha` e sobrevive a reinícios. Sem esta variável, fica em memória.
+      SINALIZA_LEARN_DATABASE_URL: postgresql+psycopg://sinaliza:${POSTGRES_PASSWORD:-sinaliza}@postgres:5432/sinaliza
     volumes:
       - type: bind
         source: ${SINALIZA_MOTIONS_DIR:-./data/motions}
@@ -253,8 +237,6 @@ services:
     depends_on:
       api:
         condition: service_healthy
-      trilha:
-        condition: service_started
 
 volumes:
   mosquitto-data:

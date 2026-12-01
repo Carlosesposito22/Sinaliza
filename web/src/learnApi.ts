@@ -1,4 +1,4 @@
-// Cliente da trilha de aprendizado. Funciona igual contra o mock e contra a API real: só muda
+// Cliente da trilha de aprendizado (`/learn/*` da API real; regra, não ML). A URL vem de
 // VITE_API_URL (padrão http://localhost:8000). Ver docs/contrato-api-web.md.
 import type {
   AchievementsResponse, CheckRequest, CheckResult, CompleteRequest, DictionaryResponse, Exam, ExamResult, ExamSubmit,
@@ -68,5 +68,5 @@ export const completePractice = (sessionId: string, body: CompleteRequest) =>
     body: JSON.stringify(body),
   });
 export const fetchDictionary = () => request<DictionaryResponse>("/learn/dictionary");
-// Só existe no mock.
+// Zera o progresso do perfil anônimo.
 export const resetProgress = () => request<void>("/learn/progress", { method: "DELETE" });
