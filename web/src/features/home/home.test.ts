@@ -19,7 +19,7 @@ const progress = (lessons: Record<string, unknown>, theme = "learning", xp = 0) 
 describe("nextAction", () => {
   it("convida a começar quem nunca fez aula", () => {
     expect(nextAction(path, progress({ e1: lp("available"), e2: lp("locked") }))).toEqual({
-      to: "/licao/e1", label: "Começar a primeira aula", detail: "Escola · A escola",
+      to: "/licao/e1", label: "Começar a primeira aula", detail: "Tema Escola, aula A escola",
     });
   });
   it("continua na próxima aula", () => {

@@ -28,7 +28,7 @@ export function AchievementToast() {
       </div>
       <div className="toast-text">
         <strong>{many ? `${newAchievements.length} conquistas desbloqueadas!` : "Conquista desbloqueada!"}</strong>
-        <span>{newAchievements.map((a) => a.title).join(" · ")}</span>
+        <span>{newAchievements.map((a) => a.title).join(", ")}</span>
         <Link to="/conquistas" onClick={dismissAchievements}>
           Ver coleção
         </Link>

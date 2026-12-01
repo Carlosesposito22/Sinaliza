@@ -282,7 +282,7 @@ function CheckDetail({ result }: { result: CheckResult }) {
           ))}
         </span>
       )}
-      {result.extra_words.length > 0 && <> · sobrou: {result.extra_words.join(", ")}</>}
+      {result.extra_words.length > 0 && <>. Sobrou: {result.extra_words.join(", ")}</>}
     </>
   );
 }

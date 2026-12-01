@@ -16,23 +16,23 @@ button,
   border: 0;
   border-radius: var(--radius);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
-  color: #fff;
+  color: var(--on-brand);
   background: var(--brand);
-  box-shadow: 0 4px 0 var(--brand-strong);
+  box-shadow: none;
   cursor: pointer;
-  transition: transform 0.08s, box-shadow 0.08s, filter 0.15s, background 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
+/* Hover neutro: escurece um pouco qualquer botão, inclusive os que têm fundo próprio (opções, frases). */
 button:hover:not(:disabled),
 .btn:hover {
-  filter: brightness(1.06);
+  filter: brightness(0.95);
 }
 button:active:not(:disabled),
 .btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--brand-strong);
+  transform: translateY(1px);
 }
 button:disabled {
   opacity: 0.5;
@@ -46,25 +46,22 @@ button svg,
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, var(--brand-sky), var(--brand));
-  color: #fff;
+  color: var(--on-brand);
+  background: var(--brand);
 }
 .btn-secondary {
   color: var(--text);
   background: var(--surface);
-  border: 2px solid var(--border);
-  box-shadow: 0 3px 0 var(--border);
+  border: 1px solid var(--border-strong);
 }
-.btn-secondary:active {
-  box-shadow: 0 1px 0 var(--border);
-}
+
 .btn-ghost {
   color: var(--brand);
   background: transparent;
-  box-shadow: none;
 }
-.btn-ghost:active {
-  box-shadow: none;
+.btn-ghost:hover:not(:disabled) {
+  filter: none;
+  background: var(--brand-soft);
 }
 .btn-sm {
   min-height: 34px;
@@ -73,10 +70,38 @@ button svg,
   border-radius: var(--radius-sm);
 }
 .btn-lg {
-  min-height: 60px;
-  padding: 14px 28px;
-  font-size: 1.15rem;
-  border-radius: 20px;
+  min-height: 56px;
+  padding: 14px 26px;
+  font-size: 1.1rem;
+  border-radius: var(--radius);
+}
+
+/* ---- visor: os quatro cantos da logo. Só emoldura o que o avatar mostra (o palco do avatar e o próximo
+   sinal na página inicial); não use como enfeite em outros lugares. ---------------------------------- */
+:root {
+  --visor-size: 26px;
+  --visor-line: 3px;
+  --visor-color: var(--brand-sky);
+  --visor-corners:
+    linear-gradient(var(--visor-color), var(--visor-color)) top left / var(--visor-size) var(--visor-line) no-repeat,
+    linear-gradient(var(--visor-color), var(--visor-color)) top left / var(--visor-line) var(--visor-size) no-repeat,
+    linear-gradient(var(--visor-color), var(--visor-color)) top right / var(--visor-size) var(--visor-line) no-repeat,
+    linear-gradient(var(--visor-color), var(--visor-color)) top right / var(--visor-line) var(--visor-size) no-repeat,
+    linear-gradient(var(--visor-color), var(--visor-color)) bottom left / var(--visor-size) var(--visor-line) no-repeat,
+    linear-gradient(var(--visor-color), var(--visor-color)) bottom left / var(--visor-line) var(--visor-size) no-repeat,
+    linear-gradient(var(--visor-color), var(--visor-color)) bottom right / var(--visor-size) var(--visor-line) no-repeat,
+    linear-gradient(var(--visor-color), var(--visor-color)) bottom right / var(--visor-line) var(--visor-size) no-repeat;
+}
+.visor {
+  position: relative;
+  padding: 28px;
+}
+.visor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--visor-corners);
 }
 
 /* ---- chips (filtros, escolhas pequenas) --------------------------------------------- */
@@ -92,15 +117,16 @@ button.chip {
   font-weight: 700;
   color: var(--text);
   background: var(--surface);
-  border: 2px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   box-shadow: none;
 }
 button.chip:hover:not(:disabled) {
+  filter: none;
   border-color: var(--brand);
 }
 button.chip[aria-pressed="true"] {
-  color: #fff;
+  color: var(--on-brand);
   background: var(--brand);
   border-color: var(--brand);
 }
@@ -136,11 +162,11 @@ button.chip[aria-pressed="true"] {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--brand-sky), var(--brand));
+  background: var(--brand);
   transition: width 0.35s ease;
 }
 .bar-fill.done {
-  background: linear-gradient(90deg, var(--green), var(--success));
+  background: var(--success);
 }
 
 /* ---- textos de apoio ----------------------------------------------------------------- */
@@ -159,15 +185,13 @@ button.chip[aria-pressed="true"] {
   color: var(--muted);
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .small-note {
   font-size: 0.8rem;
 }
 .page-title {
   font-size: clamp(1.6rem, 4vw, 2.1rem);
-  font-weight: 900;
+  font-weight: 800;
 }
 .subtitle {
   color: var(--muted);
@@ -255,7 +279,7 @@ button.chip[aria-pressed="true"] {
 }
 .logo-name {
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: 800;
   font-size: 1.25rem;
   letter-spacing: 0.02em;
   text-transform: uppercase;
