@@ -13,7 +13,7 @@ Projeto do Grupo 10 nas disciplinas de Projetos 6 e de Aprendizado de Máquina (
     <td align="center"><img src="docs/equipe/amanda-montarroios.jpg" width="110" alt="Amanda Montarroios"><br><b>Amanda Montarroios</b><br><a href="https://github.com/amanda-montarroios">@amanda-montarroios</a></td>
     <td align="center"><img src="docs/equipe/bruno-assuncao.jpg" width="110" alt="Bruno Assunção"><br><b>Bruno Assunção</b><br><a href="https://github.com/brunooassuncao">@brunooassuncao</a></td>
     <td align="center"><img src="docs/equipe/caio-ferreira.jpg" width="110" alt="Caio Ferreira"><br><b>Caio Ferreira</b><br><a href="https://github.com/CaioLira18">@CaioLira18</a></td>
-    <td align="center"><img src="docs/equipe/carlos-eduardo.jpg" width="110" alt="Carlos Eduardo"><br><b>Carlos Eduardo</b><br><a href="https://github.com/Carlosesposito22">@Carlosesposito22</a></td>
+    <td align="center"><img src="docs/equipe/carlos-eduardo.jpg" width="110" alt="Carlos Eduardo Espósito"><br><b>Carlos Eduardo Espósito</b><br><a href="https://github.com/Carlosesposito22">@Carlosesposito22</a></td>
     <td align="center"><img src="docs/equipe/fabiana-coelho.jpg" width="110" alt="Fabiana Coelho"><br><b>Fabiana Coelho</b><br><a href="https://github.com/fabianacoelhoo">@fabianacoelhoo</a></td>
     <td align="center"><img src="docs/equipe/felipe-marques.jpg" width="110" alt="Felipe Marques"><br><b>Felipe Marques</b><br><a href="https://github.com/Felipemmdo">@Felipemmdo</a></td>
   </tr>
