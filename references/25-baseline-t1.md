@@ -6,7 +6,7 @@ Entregável 3 do [checklist](23-checklist-requisitos-ml.md): modelo baseline, ju
 
 ## Resultado (conjunto de validação)
 
-Validação = 10% das frases do treino, sorteadas por frase (semente 42). **O conjunto de teste final continua intocado.** 1.309.032 palavras para ajuste, 145.336 para validação.
+Validação = 10% das frases do treino, sorteadas por frase (semente 42). **O conjunto de teste final continua intocado.** 1.308.450 palavras para ajuste, 145.918 para validação.
 
 | Métrica | Lista fixa (sem ML) | Regressão Logística |
 | --- | --- | --- |
