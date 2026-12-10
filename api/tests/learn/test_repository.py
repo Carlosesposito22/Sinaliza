@@ -56,3 +56,35 @@ def test_zerar_apaga_do_banco(tmp_path):
 
 def test_sem_url_fica_em_memoria():
     assert isinstance(create_repository(None), MemoryRepository)
+
+
+def test_criacao_da_tabela_concorrente_nao_derruba_a_requisicao(tmp_path, monkeypatch):
+    """No Postgres, dois CREATE TABLE simultâneos fazem o segundo falhar; a requisição tem de seguir normalmente."""
+    from sqlalchemy.exc import DBAPIError
+
+    repo = SqlRepository(f"sqlite:///{tmp_path / 'trilha.db'}")
+    real_create_all = repo._metadata.create_all
+    calls = []
+
+    def create_all_failing_once(engine):
+        calls.append(engine)
+        if len(calls) == 1:
+            real_create_all(engine)  # a "outra conexão" criou a tabela...
+            raise DBAPIError("CREATE TABLE progresso_trilha", {}, Exception("duplicate key pg_type"))  # ...e esta falhou
+        real_create_all(engine)
+
+    monkeypatch.setattr(repo._metadata, "create_all", create_all_failing_once)
+    assert repo.load("pessoa-x") is None
+    repo.save("pessoa-x", {"xp": 1})
+    assert repo.load("pessoa-x") == {"xp": 1}
+    assert len(calls) == 2
+
+
+def test_primeiro_acesso_com_varias_rotas_ao_mesmo_tempo(tmp_path):
+    """O web pede progresso, trilha e conquistas juntos no primeiro acesso de um perfil novo."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    store = Store(content, SqlRepository(f"sqlite:///{tmp_path / 'trilha.db'}"))
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(lambda _: store.progress("pessoa-nova", DAY), range(12)))
+    assert all(r == results[0] for r in results)

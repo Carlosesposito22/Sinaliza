@@ -8,6 +8,7 @@
 
 import json
 import logging
+import threading
 from datetime import datetime, timezone
 from typing import Protocol
 
@@ -56,10 +57,24 @@ class SqlRepository:
         )
         self._metadata = metadata
         self._schema_ready = False
+        self._schema_lock = threading.Lock()
 
     def _ready(self) -> None:
-        if not self._schema_ready:
-            self._metadata.create_all(self._engine)
+        """Cria a tabela na primeira vez. As telas do web pedem várias rotas ao mesmo tempo logo no primeiro acesso,
+        e o Postgres não aceita dois `CREATE TABLE IF NOT EXISTS` simultâneos (o segundo falha com chave duplicada
+        em `pg_type`): a trava serializa as requisições deste processo, e a nova tentativa cobre outro processo que
+        tenha criado a tabela no mesmo instante."""
+        if self._schema_ready:
+            return
+        from sqlalchemy.exc import DBAPIError
+
+        with self._schema_lock:
+            if self._schema_ready:
+                return
+            try:
+                self._metadata.create_all(self._engine)
+            except DBAPIError:
+                self._metadata.create_all(self._engine)  # outra conexão criou; agora a tabela já existe
             self._schema_ready = True
 
     def load(self, learner_id: str) -> dict | None:
@@ -71,14 +86,19 @@ class SqlRepository:
         return json.loads(row[0]) if row else None
 
     def save(self, learner_id: str, state: dict) -> None:
+        from sqlalchemy.exc import IntegrityError
+
         self._ready()
         values = {"estado": json.dumps(state, ensure_ascii=False), "atualizado_em": datetime.now(timezone.utc)}
+        update = self._table.update().where(self._table.c.learner_id == learner_id).values(**values)
         with self._engine.begin() as conn:
-            updated = conn.execute(
-                self._table.update().where(self._table.c.learner_id == learner_id).values(**values)
-            ).rowcount
-            if not updated:
-                conn.execute(self._table.insert().values(learner_id=learner_id, **values))
+            if conn.execute(update).rowcount:
+                return
+            try:
+                with conn.begin_nested():  # ponto de salvamento: a falha do INSERT não desfaz a transação inteira
+                    conn.execute(self._table.insert().values(learner_id=learner_id, **values))
+            except IntegrityError:
+                conn.execute(update)  # outra requisição criou o perfil ao mesmo tempo
 
     def delete(self, learner_id: str) -> None:
         self._ready()
