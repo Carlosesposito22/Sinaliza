@@ -11,7 +11,7 @@ O TESTE FINAL SÓ PODE RODAR UMA VEZ por MLflow. A tarefa dele usa `--se-pendent
 `teste-final`, ela não faz nada e termina com sucesso (não treina nem registra nada de novo).
 
 Parâmetros: `trials`, `timeout_s` e `amostra_frases` do Optuna, `frases_cv` da validação cruzada e `registrar_modelo`.
-Manual (dura de 1 a 2 horas com todos os parâmetros padrão). Reproduzir fora do Airflow: ver references/14.
+Manual (dura de 1 a 2 horas com todos os parâmetros padrão). Reproduzir fora do Airflow: ver docs/como-rodar-e-testar.md.
 """
 from _comum import ARGS_PADRAO, tarefa_textgloss
 from airflow.providers.standard.operators.bash import BashOperator

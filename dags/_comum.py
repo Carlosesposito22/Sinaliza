@@ -2,7 +2,7 @@
 
 As tarefas rodam o pacote `textgloss` no ambiente Python do ML (venv separado do Airflow),
 sempre por linha de comando: o que cada tarefa faz é exatamente o que se reproduz fora do Airflow
-(`python -m textgloss.<etapa>`; ver references/24-pipeline-de-dados-ponta-a-ponta.md).
+(`python -m textgloss.<etapa>`; ver docs/pipeline-ponta-a-ponta.md).
 """
 from datetime import timedelta
 

@@ -12,7 +12,7 @@ export function isPairMatch(signPairId: string, wordPairId: string): boolean {
   return signPairId === wordPairId;
 }
 
-// TODO: confirmar com o Carlos se match_pairs conta como 1 exercício (como está) ou 1 por par.
+// Um exercício de pares conta como 1 exercício: acerta se não houve nenhuma tentativa errada.
 export function gradeMatchPairs(wrongAttempts: number): boolean {
   return wrongAttempts === 0;
 }

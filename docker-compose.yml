@@ -133,7 +133,7 @@ services:
       SINALIZA_RETENCAO_DIAS: ${SINALIZA_RETENCAO_DIAS:-30}
       # Máquina limpa (sem `corpus_bruto` no banco): o Airflow roda sozinho ingestão → preparação → treino na
       # primeira subida. Perfil `demo` usa uma amostra pequena (minutos); `completo` usa o corpus todo (horas).
-      # Ambiente que já tem dados não é tocado. Ver airflow/bootstrap.sh e references/14.
+      # Ambiente que já tem dados não é tocado. Ver airflow/bootstrap.sh e docs/como-rodar-e-testar.md.
       SINALIZA_AUTO_PIPELINE: ${SINALIZA_AUTO_PIPELINE:-true}
       SINALIZA_PERFIL: ${SINALIZA_PERFIL:-completo}
     volumes:
@@ -167,10 +167,10 @@ services:
       # MLflow estiver fora), a API usa a lista fixa e avisa em `model_version`.
       MLFLOW_TRACKING_URI: http://mlflow:5000
       SINALIZA_MODEL_CACHE: /srv/model-cache
-      # "false": não carrega o modelo e usa só a lista fixa (para Docker com pouca memória; ver references/14).
+      # "false": não carrega o modelo e usa só a lista fixa (para Docker com pouca memória; ver docs/como-rodar-e-testar.md).
       SINALIZA_USE_MODEL: ${SINALIZA_USE_MODEL:-true}
       # "false" (padrão): o vocabulário curado vence quando o modelo descarta uma palavra que tem sinal; "true": o
-      # modelo pode descartar qualquer palavra. Ver references/12-api.md.
+      # modelo pode descartar qualquer palavra. Ver docs/api.md.
       SINALIZA_MODEL_DISCARDS_KNOWN: ${SINALIZA_MODEL_DISCARDS_KNOWN:-false}
       # Cada frase atendida é gravada em `inferencias` (monitoramento e painel). O TEXTO só é gravado para o
       # simulador ou se SINALIZA_LOG_TEXT=true (o texto digitado pode ter dado pessoal); o DAG
@@ -187,8 +187,7 @@ services:
         source: ${SINALIZA_MOTIONS_DIR:-./data/motions}
         target: /srv/motions
         read_only: true
-        # A pasta não vem no clone (fica fora do Git). O Compose atual já a cria sozinho; versões antigas, na sintaxe
-        # longa, recusam montar um caminho inexistente. Deixamos explícito para funcionar nas duas.
+        # A pasta fica fora do Git; create_host_path a cria se ainda não existir.
         bind:
           create_host_path: true
       - modelcache:/srv/model-cache

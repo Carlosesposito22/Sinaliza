@@ -1,6 +1,6 @@
 """Processamento em lote do V-LIBRASIL (pasta de .mp4) para keypoints.
 
-Estrutura do dataset (como o Carlos o baixou):
+Estrutura do dataset (como vem do portal do V-LIBRASIL):
 
     <pasta>/data/<Sinal>_Articulador<N>.mp4       N = 1, 2, 3 (os três sinalizantes)
     <pasta>/annotations.csv                       video_id, video_name, class, user_id, ...
