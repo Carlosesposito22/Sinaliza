@@ -187,6 +187,10 @@ services:
         source: ${SINALIZA_MOTIONS_DIR:-./data/motions}
         target: /srv/motions
         read_only: true
+        # A pasta não vem no clone (fica fora do Git). O Compose atual já a cria sozinho; versões antigas, na sintaxe
+        # longa, recusam montar um caminho inexistente. Deixamos explícito para funcionar nas duas.
+        bind:
+          create_host_path: true
       - modelcache:/srv/model-cache
     depends_on:
       postgres:
