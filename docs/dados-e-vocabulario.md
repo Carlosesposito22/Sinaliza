@@ -1,6 +1,6 @@
 # Fonte de dados e vocabulário do MVP
 
-Decisão inicial de 2026-10-14 (MINDS-Libras, 20 sinais), **revista em 2026-10-19/20**: o MINDS-Libras não foi baixado (64,8 GB) e o treino passou a usar o **V-LIBRASIL**, com um vocabulário curado. Detalhes e situação de acesso em [`references/21-datasets-de-treino.md`](../references/21-datasets-de-treino.md).
+Decisão inicial de 2026-10-14 (MINDS-Libras, 20 sinais), **revista em 2026-10-19/20**: o MINDS-Libras não foi baixado (64,8 GB) e o treino passou a usar o **V-LIBRASIL**, com um vocabulário curado. Termos de uso em [`creditos-e-licencas.md`](creditos-e-licencas.md).
 
 ## Decisão
 

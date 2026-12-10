@@ -17,7 +17,7 @@ O avatar Rocketbox (Microsoft, MIT) usado de 2026-10-20 a 2026-10-25 está em `h
 
 ## Dados de treino
 
-Ver [`references/21-datasets-de-treino.md`](../references/21-datasets-de-treino.md): o V-LIBRASIL só vale para pesquisa e ensino, sem redistribuição, e fica fora do repositório. Os movimentos que a API toca (`motions.npz`) são derivados dele e também ficam fora.
+O V-LIBRASIL só vale para pesquisa e ensino, sem redistribuição, e fica fora do repositório. Os movimentos que a API toca (`motions.npz`) são derivados dele e também ficam fora.
 
 ## VLibrasBD (corpus de texto → glosa)
 

@@ -7,7 +7,7 @@ etapas passarem.
 
 Uso: python -m textgloss.demo [--n 20] [--api URL] [--mlflow URL] [--airflow URL] [--painel URL] [--banco URL]
                               [--mqtt HOST:PORTA]
-Roteiro falado e o que mostrar em cada passo: references/30-roteiro-da-demonstracao.md
+Como subir a pilha antes: docs/como-rodar-e-testar.md
 """
 from __future__ import annotations
 

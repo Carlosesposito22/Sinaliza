@@ -40,8 +40,13 @@ def _style(chart, t: dict):
     )
 
 
+# Os horários vêm do banco em UTC. Sem a escala `utc` (ou um timeUnit `utc...`), o Vega-Lite os mostra no fuso do
+# navegador, e o eixo marcaria 3 horas a menos do que o título "UTC" diz.
+UTC = alt.Scale(type="utc")
+
+
 def _hour_axis(title: str = "hora (UTC)"):
-    return alt.X("hora:T", title=title, axis=alt.Axis(format="%d/%m %Hh", labelOverlap=True, grid=False))
+    return alt.X("hora:T", title=title, scale=UTC, axis=alt.Axis(format="%d/%m %Hh", labelOverlap=True, grid=False))
 
 
 def frases_por_hora(hourly: pd.DataFrame, t: dict):
@@ -49,10 +54,10 @@ def frases_por_hora(hourly: pd.DataFrame, t: dict):
     # Eixo ordinal com todas as horas da janela (ver data.fill_hours): a largura da coluna se ajusta ao espaço e há
     # folga entre colunas vizinhas.
     bars = alt.Chart(hourly).mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4, color=t["series1"]).encode(
-        x=alt.X("hora:O", timeUnit="yearmonthdatehours", title="hora (UTC)", scale=alt.Scale(paddingInner=0.3),
+        x=alt.X("hora:O", timeUnit="utcyearmonthdatehours", title="hora (UTC)", scale=alt.Scale(paddingInner=0.3),
                 axis=alt.Axis(format="%d/%m %Hh", labelOverlap=True, labelAngle=-45, grid=False)),
         y=alt.Y("frases:Q", title="frases", axis=alt.Axis(tickMinStep=1)),
-        tooltip=[alt.Tooltip("hora:T", title="hora", format="%d/%m %H:00"), alt.Tooltip("frases:Q", title="frases"),
+        tooltip=[alt.Tooltip("hora:T", timeUnit="utcyearmonthdatehours", title="hora", format="%d/%m %H:00"), alt.Tooltip("frases:Q", title="frases"),
                  alt.Tooltip("palavras:Q", title="palavras")],
     )
     return _style(bars.properties(height=HEIGHT), t)
@@ -69,12 +74,12 @@ def _two_lines(frame: pd.DataFrame, columns: dict[str, str], t: dict, y_title: s
     )
     lines = base.mark_line(strokeWidth=2, interpolate="linear")
     points = base.mark_point(filled=True, size=70).encode(
-        tooltip=[alt.Tooltip("hora:T", title="hora", format="%d/%m %H:00"), alt.Tooltip("serie:N", title="série"),
+        tooltip=[alt.Tooltip("hora:T", timeUnit="utcyearmonthdatehours", title="hora", format="%d/%m %H:00"), alt.Tooltip("serie:N", title="série"),
                  alt.Tooltip("valor:Q", title=value_label, format=y_format)],
     )
     last = long.sort_values("hora").groupby("serie", sort=False).tail(1)
     labels = alt.Chart(last).mark_text(align="left", dx=8, fontSize=12, color=t["ink"]).encode(
-        x="hora:T", y="valor:Q", text=alt.Text("valor:Q", format=y_format),
+        x=alt.X("hora:T", scale=UTC), y="valor:Q", text=alt.Text("valor:Q", format=y_format),
     )
     return _style((lines + points + labels).properties(height=HEIGHT), t)
 
@@ -149,13 +154,13 @@ def mensagens_por_totem(frame: pd.DataFrame, t: dict):
     palette = [t["series1"], t["series2"]] + [t["gray"]] * max(len(names) - 2, 0)
     color = alt.Color("dispositivo:N", title=None, sort=names, scale=alt.Scale(domain=names, range=palette[: len(names)]))
     base = alt.Chart(frame).encode(
-        x=alt.X("hora:T", title="horário (UTC)", axis=alt.Axis(format="%d/%m %H:%M", labelOverlap=True, grid=False)),
+        x=alt.X("hora:T", title="horário (UTC)", scale=UTC, axis=alt.Axis(format="%d/%m %H:%M", labelOverlap=True, grid=False)),
         y=alt.Y("mensagens:Q", title="mensagens", axis=alt.Axis(tickMinStep=1), scale=alt.Scale(zero=True)),
         color=color,
     )
     lines = base.mark_line(strokeWidth=2)
     points = base.mark_point(filled=True, size=40).encode(
-        tooltip=[alt.Tooltip("hora:T", title="início", format="%d/%m %H:%M"), alt.Tooltip("dispositivo:N", title="totem"),
+        tooltip=[alt.Tooltip("hora:T", timeUnit="utcyearmonthdatehoursminutes", title="início", format="%d/%m %H:%M"), alt.Tooltip("dispositivo:N", title="totem"),
                  alt.Tooltip("mensagens:Q", title="mensagens")],
     )
     return _style((lines + points).properties(height=HEIGHT), t)

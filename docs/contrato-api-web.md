@@ -8,7 +8,7 @@
 >
 > **Acrescentado depois (só acrescenta, ainda v2):** conquistas (3.8), exercício de escrever `sign_to_text` (3.3), `POST /learn/check` (3.9), revisão dos erros e desafio do dia (3.10), dicionário (3.11) e os campos `review_signs`, `challenge_available` e `challenge_done_today` no progresso.
 
-Combinado entre quem faz o **ML/API** e quem faz o **web** (trilha de aprendizado gamificada). **Quem vai fazer o web começa por [`guia-web-trilha.md`](guia-web-trilha.md).** O servidor é a **API real** (`api/`): o tradutor (ML) e a trilha (regra) respondem na mesma porta.
+Contrato entre a API (tradutor com ML e trilha de aprendizado gamificada) e o front web. O servidor é a **API real** (`api/`): o tradutor (ML) e a trilha (regra) respondem na mesma porta.
 
 | Fonte de verdade | Onde |
 | --- | --- |

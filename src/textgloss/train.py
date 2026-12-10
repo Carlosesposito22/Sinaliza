@@ -37,10 +37,10 @@ STAGES = {
 }
 # Descrição que aparece no MLflow (nota do experimento).
 DESCRIPTIONS = {
-    "baseline": "Baseline do T1: Regressão Logística e a lista fixa (referência sem ML). Ver references/25.",
-    "comparacao": "Comparação de modelos: Árvore de Decisão, Random Forest e KNN, e a run-resumo com as curvas. Ver references/26.",
-    "otimizacao": "Otimização de hiperparâmetros do Random Forest com Optuna (run pai, 25 tentativas filhas) e o modelo otimizado. Ver references/27.",
-    "validacao": "Validação cruzada, curva de aprendizado, teste fora do domínio e o teste final (uma única vez), que registra o sinaliza-t1. Ver references/28.",
+    "baseline": "Baseline do T1: Regressão Logística e a lista fixa (referência sem ML). Ver notebooks/03-comparacao-modelos.ipynb.",
+    "comparacao": "Comparação de modelos: Árvore de Decisão, Random Forest e KNN, e a run-resumo com as curvas. Ver notebooks/03-comparacao-modelos.ipynb.",
+    "otimizacao": "Otimização de hiperparâmetros do Random Forest com Optuna (run pai, 25 tentativas filhas) e o modelo otimizado. Ver notebooks/04-otimizacao-random-forest.ipynb.",
+    "validacao": "Validação cruzada, curva de aprendizado, teste fora do domínio e o teste final (uma única vez), que registra o sinaliza-t1. Ver notebooks/05-validacao-e-generalizacao.ipynb.",
 }
 
 
