@@ -84,7 +84,7 @@ O repositório segue a estrutura da especificação de Aprendizado de Máquina:
 Pastas e arquivos a mais, que a solução também usa: `receptor/` (recebe o MQTT e grava no banco), `mosquitto/`
 (configuração do broker), `airflow/` (scripts de partida da imagem do `Dockerfile`), `mlflow/` e `postgres/`
 (imagem e inicialização dos serviços), `web/` (front com o avatar, entrega de Projetos 6),
-`pyproject.toml` (só para o `pip install -e .` achar o `src/`), `docs/` (documentação) e
+`pyproject.toml` (só para o `pip install -e .` achar o `src/`), `references/` e `docs/` (documentação) e
 `model/` e `historico/` (experimentos anteriores, fora da solução). Os serviços além do pipeline de treino têm o
 próprio `Dockerfile` na pasta de cada um.
 
