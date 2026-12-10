@@ -1,6 +1,7 @@
 """Caminhos e parâmetros compartilhados pela ingestão, pela preparação e pelos DAGs."""
 import os
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(os.environ.get("SINALIZA_ROOT", Path(__file__).resolve().parents[2]))
 RAW_DIR = ROOT / "data" / "raw" / "vlibrasbd"
@@ -14,9 +15,14 @@ CSV_URL = (
 )
 CSV_SHA256 = "de0f1ddf8368b7f343b07c00e5f122ac46193d1aea2c36b642e0805c5c73fcbf"
 
+# Fora do Docker, o padrão segue as mesmas variáveis que o docker-compose.yml usa para publicar o Postgres
+# (POSTGRES_PASSWORD e POSTGRES_PORT), para a demonstração e o simulador acharem o banco da pilha.
 DATABASE_URL = os.environ.get(
     "SINALIZA_DATABASE_URL",
-    "postgresql+psycopg://sinaliza:sinaliza@localhost:5432/sinaliza",
+    "postgresql+psycopg://sinaliza:{senha}@localhost:{porta}/sinaliza".format(
+        senha=quote(os.environ.get("POSTGRES_PASSWORD", "sinaliza"), safe=""),
+        porta=os.environ.get("POSTGRES_PORT", "5432"),
+    ),
 )
 
 SPACY_MODEL = "pt_core_news_md"
