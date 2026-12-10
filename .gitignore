@@ -39,9 +39,5 @@ mlruns/*
 # Gerado pelo `pip install -e .`
 *.egg-info/
 
-# Anotações internas do grupo e configuração de ferramentas (ficam só na máquina de cada um)
-CLAUDE.md
+# Configuração local do Claude Code (cada máquina tem a sua)
 .claude/
-references/
-docs/google-sites-*.md
-docs/guia-web-trilha.md

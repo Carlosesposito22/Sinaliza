@@ -16,5 +16,3 @@ web/public/vlibras/signs/
 historico/
 **/*.pt
 **/*.task
-CLAUDE.md
-.claude/
