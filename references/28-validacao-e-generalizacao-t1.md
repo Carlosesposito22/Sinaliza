@@ -11,7 +11,7 @@ A especificação de AM pede holdout, validação cruzada (k-fold ou estratifica
 | Camada | O que é | Para quê |
 | --- | --- | --- |
 | **Holdout de teste** | 10% das **frases**, sorteadas dentro de cada domínio (geral e governo), semente 42 (`prepare.split_by_sentence`). 12.732 frases, 160.897 palavras | Estimativa final, usada **uma única vez** (o código recusa uma segunda execução) |
-| **Holdout de validação** | 10% das frases do treino (`GroupShuffleSplit` por `frase_id`, semente 42). 1.309.032 palavras de ajuste, 145.336 de validação | Comparar modelos (fases 3 e 4) sem tocar no teste |
+| **Holdout de validação** | 10% das frases do treino (`GroupShuffleSplit` por `frase_id`, semente 42). 1.308.450 palavras de ajuste, 145.918 de validação | Comparar modelos (fases 3 e 4) sem tocar no teste |
 | **Validação cruzada** | `StratifiedGroupKFold`, k=5 (k=3 dentro do Optuna), agrupada por frase e estratificada pelo rótulo | Medir a estabilidade e escolher hiperparâmetros |
 | **Fora do domínio** | Treina num domínio e avalia no outro (é um *leave-one-group-out* com os dois domínios como grupos) | Medir a generalização para texto de outro assunto |
 

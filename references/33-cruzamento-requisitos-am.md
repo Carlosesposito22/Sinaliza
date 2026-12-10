@@ -13,7 +13,7 @@ As duas listas técnicas são praticamente a mesma (o professor diz que a de AM 
 | Análise de Dados (15%) | ✅ (2026-11-14) | Nada |
 | Modelagem e Validação (30%) | ✅ completo (2026-11-14) | Nada técnico. Falta só levar ao relatório SBC |
 | MLOps (25%) | ✅ (2026-11-15) | Embarcado + MQTT e os 4 experimentos feitos; perfil `completo` executado em 2026-11-15 |
-| Comunicação (20%) | ✅ (2026-11-15) | Relatório no template oficial da SBC: `reports/relatorio-sinaliza-sbc.pdf` (11 páginas), fonte em `reports/relatorio/` e projeto no Overleaf `sinaliza-relatorio-sbc` |
+| Comunicação (20%) | ✅ (2026-12-10) | Relatório expandido no formato SBC: `reports/relatorio-sinaliza-sbc.pdf` (22 páginas), fonte em Word em `reports/relatorio/relatorio-sinaliza-sbc.docx`. A versão anterior em LaTeX (11 páginas, Overleaf) foi substituída e fica no histórico do Git |
 | (10% não declarados) | ? | Os pesos somam 90%; provavelmente a apresentação final. Perguntar ao professor |
 
 ## Item a item
@@ -112,7 +112,7 @@ Verificado em 2026-11-14 com a pilha real (`docker compose up -d --build`, 10 se
 
 | Situação | Evidência |
 | --- | --- |
-| ✅ (2026-11-15) | `reports/relatorio-sinaliza-sbc.pdf`, 11 páginas, compilado no Overleaf sem erros nem avisos, com os arquivos de estilo oficiais da SBC (`sbc-template.sty` e `sbc.bst`, do pacote `modelosparapublicaodeartigos.zip` de sbc.org.br) sem alterações. Abstract e Resumo na 1ª página; seções na ordem dos blocos de nota; 9 figuras, 2 tabelas, diagrama da arquitetura e 12 referências. Fonte em `reports/relatorio/` (as figuras vêm de `reports/figuras/`) |
+| ✅ (2026-12-10) | Versão final: `reports/relatorio-sinaliza-sbc.pdf`, 22 páginas, exportada pelo Word (Salvar como PDF, não Imprimir) a partir de `reports/relatorio/relatorio-sinaliza-sbc.docx`. Conferido no PDF: A4, margens 3,5/2,5/3,0/3,0 cm, uma coluna, Times New Roman 12, título 16, seções 13, legendas Arial 10 em negrito (justificadas com recuo de 0,8 cm quando passam de uma linha), e-mails em Courier New 10, Abstract e Resumo com 10 linhas cada na 1ª página, 7 figuras e 7 tabelas. **Versão anterior (2026-11-15, substituída):** `reports/relatorio-sinaliza-sbc.pdf`, 11 páginas, compilado no Overleaf sem erros nem avisos, com os arquivos de estilo oficiais da SBC (`sbc-template.sty` e `sbc.bst`, do pacote `modelosparapublicaodeartigos.zip` de sbc.org.br) sem alterações. Abstract e Resumo na 1ª página; seções na ordem dos blocos de nota; 9 figuras, 2 tabelas, diagrama da arquitetura e 12 referências. Fonte em `reports/relatorio/` (as figuras vêm de `reports/figuras/`) |
 
 ### README e estrutura do repositório
 

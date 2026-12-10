@@ -107,7 +107,7 @@ def plot_confusion(y_true, y_pred, title: str):
     ConfusionMatrixDisplay.from_predictions(
         y_true, y_pred, display_labels=CLASS_NAMES, cmap="Blues", ax=ax, colorbar=False, values_format="d"
     )
-    ax.set_title(title)
+    ax.set(title=title, xlabel="previsto", ylabel="rótulo real")
     fig.tight_layout()
     return fig
 

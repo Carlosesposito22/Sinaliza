@@ -1,6 +1,6 @@
 # Sinaliza
 
-Projeto de Projetos 6 (Grupo 10). Recebe **texto em português** e mostra a **sequência de sinais de Libras** correspondente, tocada por um avatar (o player do VLibras). A saída é uma sequência de sinais, **não uma tradução de Libras**: sem gramática nem expressão facial, e nada aqui foi validado por falante de Libras.
+Projeto do Grupo 10 nas disciplinas de Projetos 6 e de Aprendizado de Máquina (CESAR School). Recebe **texto em português** e mostra a **sequência de sinais de Libras** correspondente, tocada por um avatar (o player do VLibras). A saída é uma sequência de sinais, **não uma tradução de Libras**: sem gramática nem expressão facial, e nada aqui foi validado por falante de Libras.
 
 > **O machine learning** do projeto é um classificador, treinado por nós, que decide **palavra por palavra** se ela vira sinal (`MANTER` ou `DESCARTAR`). Ele supera a lista fixa que a API usava antes: F1-macro **0,885** contra **0,823** no teste final. O restante (tabela do vocabulário, lema, aproximação, player do VLibras) é regra ou externo.
 
@@ -10,7 +10,7 @@ Projeto de Projetos 6 (Grupo 10). Recebe **texto em português** e mostra a **se
 
 <table>
   <tr>
-    <td align="center"><img src="docs/equipe/amanda-montarroyos.jpg" width="110" alt="Amanda Montarroyos"><br><b>Amanda Montarroyos</b><br><a href="https://github.com/amanda-montarroios">@amanda-montarroios</a></td>
+    <td align="center"><img src="docs/equipe/amanda-montarroios.jpg" width="110" alt="Amanda Montarroios"><br><b>Amanda Montarroios</b><br><a href="https://github.com/amanda-montarroios">@amanda-montarroios</a></td>
     <td align="center"><img src="docs/equipe/bruno-assuncao.jpg" width="110" alt="Bruno Assunção"><br><b>Bruno Assunção</b><br><a href="https://github.com/brunooassuncao">@brunooassuncao</a></td>
     <td align="center"><img src="docs/equipe/caio-ferreira.jpg" width="110" alt="Caio Ferreira"><br><b>Caio Ferreira</b><br><a href="https://github.com/CaioLira18">@CaioLira18</a></td>
     <td align="center"><img src="docs/equipe/carlos-eduardo.jpg" width="110" alt="Carlos Eduardo"><br><b>Carlos Eduardo</b><br><a href="https://github.com/Carlosesposito22">@Carlosesposito22</a></td>
@@ -23,6 +23,7 @@ Projeto de Projetos 6 (Grupo 10). Recebe **texto em português** e mostra a **se
 
 | Para quê | Documento |
 | --- | --- |
+| **Relatório final de Aprendizado de Máquina** (formato SBC) | [`reports/relatorio-sinaliza-sbc.pdf`](reports/relatorio-sinaliza-sbc.pdf) (fonte em Word: [`reports/relatorio/`](reports/relatorio/)) |
 | **Onde está o ML e a pipeline ponta a ponta** (diagrama, entrada e saída de cada etapa, como reproduzir) | [`references/24-pipeline-de-dados-ponta-a-ponta.md`](references/24-pipeline-de-dados-ponta-a-ponta.md) |
 | **Roteiro da demonstração** (apresentação e demonstração automática) | [`references/30-roteiro-da-demonstracao.md`](references/30-roteiro-da-demonstracao.md) |
 | **Checklist dos 10 entregáveis de ML** e o que está feito | [`references/23-checklist-requisitos-ml.md`](references/23-checklist-requisitos-ml.md) |
@@ -76,7 +77,7 @@ O repositório segue a estrutura da especificação de Aprendizado de Máquina:
 ├── mlruns/              # MLflow: artefatos das runs (conteúdo fora do Git; ver mlruns/README.md)
 ├── Dockerfile           # Imagem do pipeline de treino (Airflow + src/)
 ├── docker-compose.yml   # Execução completa da solução (um único comando)
-├── reports/             # Relatório em PDF (formato SBC), fonte LaTeX e figuras
+├── reports/             # Relatório em PDF (formato SBC), fonte em Word (relatorio/) e figuras
 ├── requirements.txt     # Dependências da solução num ambiente único (inclui `-e .` para o src/)
 └── README.md
 ```
